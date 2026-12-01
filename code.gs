@@ -367,7 +367,7 @@ function saveBase64PhotoToDrive_(dataUrl, fileBaseName) {
   var folder = getOrCreatePhotoFolder_();
   var file = folder.createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1280';
+  return 'https://lh3.googleusercontent.com/d/' + file.getId() + '=s0';
 }
 
 /**
