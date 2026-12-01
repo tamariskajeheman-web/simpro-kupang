@@ -14,7 +14,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -891,6 +891,120 @@ body.no-anim .pulse-glow { box-shadow: none !important; }
         </div>
     </div>
 
+    <!-- MODAL EDIT LAPORAN -->
+    <div id="edit-report-modal" class="fixed inset-0 z-[125] flex-col items-center justify-center bg-slate-950/60 backdrop-blur-sm px-4 hidden fade-in">
+        <div class="glass-panel w-full max-w-md max-h-[90vh] flex flex-col relative border-t-4 shadow-2xl border-blue-500 pointer-events-auto bg-white/95">
+            <div class="p-5 border-b border-blue-100 flex justify-between items-center rounded-t-[1.5rem]">
+                <div>
+                    <h3 class="text-lg font-black text-slate-800 font-outfit"><i class="fas fa-pen-to-square text-blue-600 mr-2"></i>Edit Laporan</h3>
+                    <p class="text-[10px] text-slate-500 font-mono font-bold mt-0.5" id="edit-rep-badge"></p>
+                </div>
+                <button type="button" onclick="closeEditReportModal()" class="w-8 h-8 flex items-center justify-center bg-slate-100 hover:bg-rose-100 transition rounded-full text-slate-600 hover:text-rose-600"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <form id="form-edit-report" onsubmit="submitEditReport(event)" class="p-5 overflow-y-auto space-y-3 text-left">
+                <input type="hidden" id="edit-rep-id">
+                <input type="hidden" id="edit-rep-layanan">
+                <input type="hidden" id="edit-rep-gps-hidden">
+                <input type="hidden" id="edit-rep-foto-data">
+                <input type="hidden" id="edit-rep-clear-foto" value="false">
+
+                <div class="grid-2-kolom">
+                    <div class="grup-input">
+                        <label>LAYANAN (PATEN)</label>
+                        <input type="text" id="edit-rep-layanan-label" class="input-standar bg-slate-100 text-slate-500 font-bold" readonly>
+                    </div>
+                    <div class="grup-input">
+                        <label>TGL PELAYANAN</label>
+                        <input type="date" id="edit-rep-tanggal" class="input-standar" required>
+                    </div>
+                </div>
+
+                <div class="kartu-form tema-foto mb-2">
+                    <label><i class="fas fa-camera mr-2 text-amber-600"></i>Foto Dokumentasi</label>
+                    <div class="w-full h-44 rounded-xl bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden mb-3">
+                        <img id="edit-rep-foto-preview" src="" class="w-full h-full object-contain hidden">
+                        <i id="edit-rep-foto-placeholder" class="fas fa-image text-slate-400 text-3xl"></i>
+                    </div>
+                    <input type="file" id="edit-rep-foto-file" accept="image/*" class="hidden" onchange="handleEditLaporanFotoUpload(event)">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="document.getElementById('edit-rep-foto-file').click()" class="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-black py-2.5 rounded-xl active:scale-95 transition">
+                            <i class="fas fa-camera-rotate mr-1"></i> Ganti Foto
+                        </button>
+                        <button type="button" onclick="clearEditReportFoto()" class="bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-black py-2.5 rounded-xl active:scale-95 transition">
+                            <i class="fas fa-trash mr-1"></i> Hapus Foto
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid-2-kolom">
+                    <div class="grup-input"><label>NAMA PETERNAK</label><input type="text" id="edit-rep-peternak" class="input-standar" required></div>
+                    <div class="grup-input"><label>NO HP/NIK</label><input type="text" id="edit-rep-kontak" class="input-standar" required></div>
+                </div>
+                <div class="grid-2-kolom">
+                    <div class="grup-input"><label>KECAMATAN</label><select id="edit-rep-kecamatan" onchange="updateDesaSelect('edit-rep-kecamatan', 'edit-rep-lokasi')" class="input-standar" required></select></div>
+                    <div class="grup-input"><label>DESA / KELURAHAN</label><select id="edit-rep-lokasi" class="input-standar" required></select></div>
+                </div>
+                <div class="flex gap-2 items-end">
+                    <div class="grup-input flex-1 mb-0">
+                        <label>GPS KOORDINAT</label>
+                        <input type="text" id="edit-rep-gps-tampil" class="input-standar text-xs font-mono text-sky-700 bg-slate-50" readonly>
+                    </div>
+                    <button type="button" onclick="getEditGPSLocation()" class="bg-sky-100 text-sky-700 border border-sky-300 px-4 rounded-xl text-xs font-bold h-[45px] active:scale-95 transition">
+                        <i class="fas fa-satellite-dish"></i>
+                    </button>
+                </div>
+                <p id="edit-rep-gps-status" class="text-[10px] font-bold text-sky-600"></p>
+
+                <div class="grup-input">
+                    <label>SPESIES</label>
+                    <select id="edit-rep-spesies" onchange="updateEditBangsaInduk()" class="input-standar" required>
+                        <option value="Sapi">SAPI</option><option value="Babi">BABI</option>
+                    </select>
+                </div>
+                <div class="grid-2-kolom">
+                    <div class="grup-input"><label>ID LOKAL (HEWAN)</label><input type="text" id="edit-rep-id-hewan" class="input-standar uppercase" required></div>
+                    <div class="grup-input">
+                        <label>EARTAG NASIONAL</label>
+                        <div class="relative flex items-center">
+                            <input type="text" id="edit-rep-eartag" class="input-standar uppercase pr-10">
+                            <button type="button" onclick="openScannerModal('edit-rep-eartag')" class="absolute right-3 text-emerald-600 hover:text-emerald-800"><i class="fas fa-qrcode text-lg"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="grup-input">
+                    <label>BANGSA INDUK</label>
+                    <select id="edit-rep-bangsa-induk" class="input-standar" required></select>
+                </div>
+
+                <div id="edit-rep-riwayat-ib" class="hidden grid-2-kolom">
+                    <div class="grup-input"><label>TGL IB LALU</label><input type="date" id="edit-rep-tgl-ib-lalu" class="input-standar"></div>
+                    <div class="grup-input"><label>PELAPOR IB LALU</label><input type="text" id="edit-rep-pelapor-ib-lalu" class="input-standar"></div>
+                </div>
+
+                <div id="edit-rep-fields-ib" class="hidden grid-2-kolom">
+                    <div class="grup-input"><label>IB KE-</label><select id="edit-rep-ib-ke" class="input-standar"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4+">4 atau Lebih</option></select></div>
+                    <div class="grup-input"><label>B. PEJANTAN STRAW</label><select id="edit-rep-pejantan" class="input-standar"></select></div>
+                    <div class="grup-input"><label>ID PEJANTAN</label><input type="text" id="edit-rep-id-pejantan" class="input-standar uppercase"></div>
+                    <div class="grup-input"><label>KODE PEMBUATAN</label><input type="text" id="edit-rep-id-pembuatan" class="input-standar uppercase"></div>
+                </div>
+
+                <div id="edit-rep-fields-pkb" class="hidden grid-2-kolom">
+                    <div class="grup-input"><label>STATUS HASIL</label><select id="edit-rep-hasil-pkb" class="input-standar"><option value="Bunting">Bunting (+)</option><option value="Tidak Bunting">Tidak Bunting (-)</option></select></div>
+                    <div class="grup-input"><label>USIA BUNTING</label><input type="text" id="edit-rep-usia-bunting" class="input-standar"></div>
+                </div>
+
+                <div id="edit-rep-fields-kelahiran" class="hidden grid-2-kolom">
+                    <div class="grup-input"><label>NAMA ANAK (PEDET)</label><input type="text" id="edit-rep-nama-pedet" class="input-standar"></div>
+                    <div class="grup-input"><label>STATUS LAHIR</label><select id="edit-rep-status-lahir" class="input-standar"><option value="Hidup Normal Jantan">Hidup Jantan</option><option value="Hidup Normal Betina">Hidup Betina</option><option value="Mati">Mati</option><option value="Kembar">Kembar</option></select></div>
+                </div>
+
+                <button type="submit" id="btn-submit-edit-report" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-4 rounded-xl text-xs tracking-widest shadow-lg transition active:scale-95">
+                    <i class="fas fa-save mr-2"></i> SIMPAN PERUBAHAN LAPORAN
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast" class="fixed top-10 left-1/2 transform -translate-x-1/2 -translate-y-40 bg-white border border-sky-200 text-slate-800 px-6 py-4 rounded-full shadow-xl transition-all duration-500 z-[150] text-sm font-bold flex items-center opacity-0 whitespace-nowrap pointer-events-none">
         <i id="toast-icon" class="fas fa-check-circle text-emerald-500 mr-3 text-xl"></i> <span id="toast-msg">Notifikasi</span>
@@ -1405,6 +1519,31 @@ function compressImageToBase64(file, maxSize, callback) {
     reader.readAsDataURL(file);
 }
 
+// --- KOMPRESI FOTO LAPORAN HD (DISIMPAN KE GOOGLE DRIVE) ---
+function compressImageHD(file, maxSize, quality, callback) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            let w = img.width;
+            let h = img.height;
+            if (w > h) {
+                if (w > maxSize) { h = Math.round(h * (maxSize / w)); w = maxSize; }
+            } else {
+                if (h > maxSize) { w = Math.round(w * (maxSize / h)); h = maxSize; }
+            }
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = w;
+            canvas.height = h;
+            ctx.drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL('image/jpeg', quality || 0.85));
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
 // --- KONTROL SUARA J.A.R.V.I.S ---
 function playJarvisVoice(text) {
     if (!('speechSynthesis' in window)) return;
@@ -1788,13 +1927,16 @@ function renderBanners() {
 function initWilayah() {
     const inputKec = document.getElementById('input-kecamatan');
     const filterKec = document.getElementById('filter-kecamatan');
+    const editKec = document.getElementById('edit-rep-kecamatan');
 
     if (inputKec) inputKec.innerHTML = '';
     if (filterKec) filterKec.innerHTML = '<option value="Semua">Semua Kecamatan</option>';
+    if (editKec) editKec.innerHTML = '';
 
     Object.keys(dataWilayahKupang).sort().forEach(kec => {
         if (inputKec) inputKec.innerHTML += '<option value="' + escapeHtml(kec) + '">' + escapeHtml(kec) + '</option>';
         if (filterKec) filterKec.innerHTML += '<option value="' + escapeHtml(kec) + '">' + escapeHtml(kec) + '</option>';
+        if (editKec) editKec.innerHTML += '<option value="' + escapeHtml(kec) + '">' + escapeHtml(kec) + '</option>';
     });
 
     updateDesaSelect('input-kecamatan', 'input-lokasi');
@@ -1865,17 +2007,20 @@ function getGPSLocation() {
 function handleLaporanFotoUpload(event, previewId, fallbackId, inputDataId) {
     const file = event.target.files[0];
     if (!file) return;
-    compressImageToBase64(file, 400, function(dataUrl) {
+    compressImageHD(file, 1280, 0.85, function(dataUrl) {
         document.getElementById(previewId).src = dataUrl;
         document.getElementById(previewId).classList.remove('hidden');
         document.getElementById(fallbackId).classList.add('hidden');
         document.getElementById(inputDataId).value = dataUrl;
-        showToast('Foto dilampirkan!');
+        showToast('Foto HD dilampirkan!');
     });
 }
 
 // --- QR SCANNER EARTAG (PERBAIKAN CALLBACK YANG HILANG) ---
-function openScannerModal() {
+let activeScannerTargetId = 'input-eartag-form';
+
+function openScannerModal(targetInputId) {
+    activeScannerTargetId = targetInputId || 'input-eartag-form';
     document.getElementById('scanner-modal').classList.remove('hidden');
     document.getElementById('scanner-modal').classList.add('flex');
     if (typeof Html5QrcodeScanner === 'undefined') {
@@ -1887,7 +2032,7 @@ function openScannerModal() {
 }
 
 function onScanSuccess(decodedText) {
-    const targetInput = document.getElementById('input-eartag-form');
+    const targetInput = document.getElementById(activeScannerTargetId || 'input-eartag-form');
     if (targetInput) {
         targetInput.value = String(decodedText || '').trim().toUpperCase();
     }
@@ -1966,6 +2111,7 @@ async function submitLaporanForm(evt) {
         const res = await apiPost('submitReport', newRep);
         if (res && res.result === 'success') {
             newRep.ID_Sistem = res.idSistem || newRep.ID_Sistem;
+            if (res.fotoUrl) newRep.Foto_Dokumentasi = res.fotoUrl;
             newRep.syncStatus = 'synced';
             reports.unshift(newRep);
             saveOfflineDB();
@@ -2112,6 +2258,27 @@ function getFilteredReports() {
     });
 }
 
+const photoBase64Cache = {};
+
+function canEditReport(r) {
+    if (!currentUser || !r) return false;
+    if (String(currentUser.role || '').toLowerCase() === 'admin') return true;
+    return String(r.Username || '').toLowerCase() === String(currentUser.username || '').toLowerCase();
+}
+
+function isValidFoto(foto) {
+    return Boolean(foto && (String(foto).indexOf('data:image/') === 0 || String(foto).indexOf('http') === 0));
+}
+
+function getDisplayPhotoUrl(foto, thumbWidth) {
+    const s = String(foto || '');
+    if (!s) return '';
+    if (thumbWidth && s.indexOf('drive.google.com/thumbnail') > -1) {
+        return s.replace(/sz=w\d+/, 'sz=w' + thumbWidth);
+    }
+    return s;
+}
+
 function drawReportsTable(items, totalCount) {
     const c = document.getElementById('data-container');
     if (!c) return;
@@ -2132,7 +2299,9 @@ function drawReportsTable(items, totalCount) {
         '<th class="px-4 py-3 text-[9px]">Wilayah/Lokasi</th>' +
         '<th class="px-4 py-3 text-[9px]">Data Hewan & Spesies</th>' +
         '<th class="px-4 py-3 text-[9px]">Detail Penanganan Khusus</th>' +
+        '<th class="px-4 py-3 text-[9px] text-center">Foto</th>' +
         '<th class="px-4 py-3 text-[9px]">Petugas Pelapor</th>' +
+        '<th class="px-4 py-3 text-[9px] text-center">Aksi</th>' +
         '</tr></thead><tbody>';
 
     items.forEach((r, idx) => {
@@ -2149,6 +2318,14 @@ function drawReportsTable(items, totalCount) {
             ? '<i class="fas fa-clock text-amber-500" title="Pending Sync"></i>'
             : '<i class="fas fa-check-circle text-emerald-500" title="Tersinkron"></i>';
 
+        const fotoCell = isValidFoto(r.Foto_Dokumentasi)
+            ? '<img src="' + escapeHtml(getDisplayPhotoUrl(r.Foto_Dokumentasi, 200)) + '" alt="Foto" loading="lazy" class="w-12 h-12 object-contain bg-slate-100 rounded-lg border mx-auto">'
+            : '<span class="text-[10px] text-slate-400">-</span>';
+
+        const aksiCell = canEditReport(r)
+            ? '<button type="button" data-id="' + escapeHtml(r.ID_Sistem) + '" class="btn-edit-report bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 px-2.5 py-1.5 rounded-lg text-[9px] font-black transition active:scale-95"><i class="fas fa-pen-to-square mr-1"></i>EDIT</button>'
+            : '<span class="text-[9px] text-slate-400">-</span>';
+
         html += '<tr class="report-row hover:bg-slate-50 transition cursor-pointer" data-id="' + escapeHtml(r.ID_Sistem) + '">' +
             '<td class="px-4 py-3">' + (idx + 1) + '</td>' +
             '<td class="px-4 py-3 text-center">' + syncIcon + '</td>' +
@@ -2158,7 +2335,9 @@ function drawReportsTable(items, totalCount) {
             '<td class="px-4 py-3">' + escapeHtml(r.Kecamatan) + ' <br><span class="text-[9px] text-slate-500">' + escapeHtml(r.Lokasi) + '</span></td>' +
             '<td class="px-4 py-3 font-mono text-indigo-700">' + escapeHtml(r.ID_Hewan) + ' <br><span class="text-[9px] font-bold text-slate-500">' + escapeHtml(r.Spesies) + ' - ' + escapeHtml(r.Bangsa_Induk) + '</span></td>' +
             '<td class="px-4 py-3 text-emerald-700 font-semibold">' + detailData + '</td>' +
+            '<td class="px-4 py-3 text-center">' + fotoCell + '</td>' +
             '<td class="px-4 py-3 text-slate-700">' + escapeHtml(r.Petugas) + '</td>' +
+            '<td class="px-4 py-3 text-center">' + aksiCell + '</td>' +
             '</tr>';
     });
 
@@ -2175,6 +2354,12 @@ function drawReportsTable(items, totalCount) {
     c.querySelectorAll('.report-row').forEach(row => {
         row.addEventListener('click', () => {
             openDetailModal(row.dataset.id);
+        });
+    });
+    c.querySelectorAll('.btn-edit-report').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEditReportModal(btn.dataset.id);
         });
     });
 }
@@ -2226,16 +2411,29 @@ async function loadMoreReports() {
     drawReportsTable(viewCache.dataItems, localFiltered.length);
 }
 
+function findReportById(idSistem) {
+    return viewCache.dataItems.find(x => x.ID_Sistem === idSistem) || reports.find(x => x.ID_Sistem === idSistem);
+}
+
 function openDetailModal(idSistem) {
-    const r = viewCache.dataItems.find(x => x.ID_Sistem === idSistem) || reports.find(x => x.ID_Sistem === idSistem);
+    const r = findReportById(idSistem);
     if (!r) return;
 
     document.getElementById('modal-title').innerText = 'Detail ' + r.Layanan;
-    document.getElementById('modal-subtitle').innerText = 'Oleh: ' + r.Petugas + ' â€¢ ' + r.Tanggal + ' ' + r.Waktu;
+    document.getElementById('modal-subtitle').innerText = 'Oleh: ' + r.Petugas + ' • ' + r.Tanggal + ' ' + r.Waktu;
 
-    const fotoSection = (r.Foto_Dokumentasi && r.Foto_Dokumentasi.length > 50)
-        ? '<div class="mt-4 text-center"><p class="text-[9px] text-amber-600 font-bold uppercase mb-2">Foto Dokumentasi</p><img src="' + r.Foto_Dokumentasi + '" class="w-full h-48 object-cover rounded-xl border shadow-sm"></div>'
-        : '';
+    let fotoSection = '';
+    if (isValidFoto(r.Foto_Dokumentasi)) {
+        const fullPhotoUrl = getDisplayPhotoUrl(r.Foto_Dokumentasi, 1280);
+        fotoSection = '<div class="mt-4 text-center">' +
+            '<p class="text-[9px] text-amber-600 font-bold uppercase mb-2">Foto Dokumentasi (Tampilan Penuh)</p>' +
+            '<div class="w-full rounded-xl border bg-slate-100 p-1 shadow-sm overflow-hidden">' +
+            '<img src="' + escapeHtml(fullPhotoUrl) + '" alt="Foto Dokumentasi" class="w-full max-h-80 object-contain rounded-lg mx-auto">' +
+            '</div>' +
+            '<button type="button" data-id="' + escapeHtml(r.ID_Sistem) + '" id="btn-download-detail-photo" class="mt-2 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black py-2.5 px-4 rounded-xl shadow-sm transition active:scale-95">' +
+            '<i class="fas fa-download mr-1.5"></i> UNDUH FOTO DOKUMENTASI' +
+            '</button></div>';
+    }
 
     let detailKhusus = '';
     if (r.Layanan === 'IB') {
@@ -2258,6 +2456,10 @@ function openDetailModal(idSistem) {
             '<p><b>Pelapor IB Lalu:</b> ' + escapeHtml(r.Pelapor_IB_Lalu) + '</p></div>';
     }
 
+    const editBtnHtml = canEditReport(r)
+        ? '<button type="button" id="btn-detail-to-edit" class="mt-3 w-full bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black py-3 rounded-xl shadow-sm transition active:scale-95"><i class="fas fa-pen-to-square mr-1.5"></i> EDIT DATA & FOTO LAPORAN</button>'
+        : '';
+
     const html = '<div class="overflow-hidden rounded-xl border bg-white/70 shadow-sm p-4 space-y-2 text-xs">' +
         '<p class="border-b pb-2 mb-2"><b>ID Laporan:</b> <span class="font-mono text-sky-700">' + escapeHtml(r.ID_Sistem) + '</span></p>' +
         '<div class="grid grid-cols-2 gap-2">' +
@@ -2273,9 +2475,22 @@ function openDetailModal(idSistem) {
         '<p class="pt-2"><b>GPS Koordinat:</b> <a href="https://maps.google.com/?q=' + encodeURIComponent(r.GPS || '') + '" target="_blank" class="text-blue-600 font-semibold hover:underline"><i class="fas fa-map-marker-alt mr-1"></i> Buka di Maps (' + escapeHtml(r.GPS || '-') + ')</a></p>' +
         '<div class="mt-3 pt-3 border-t border-slate-200">' +
         '<p class="font-black text-sky-800 mb-3 text-sm">Rincian Penanganan Khusus (' + escapeHtml(r.Layanan) + ')</p>' + detailKhusus +
-        '</div></div>' + fotoSection;
+        '</div></div>' + fotoSection + editBtnHtml;
 
     document.getElementById('modal-content').innerHTML = html;
+
+    const dlBtn = document.getElementById('btn-download-detail-photo');
+    if (dlBtn) {
+        dlBtn.addEventListener('click', () => downloadReportPhoto(r.ID_Sistem));
+    }
+    const editBtn = document.getElementById('btn-detail-to-edit');
+    if (editBtn) {
+        editBtn.addEventListener('click', () => {
+            closeDetailModal();
+            openEditReportModal(r.ID_Sistem);
+        });
+    }
+
     const mod = document.getElementById('detail-modal');
     mod.classList.remove('hidden');
     mod.classList.add('flex');
@@ -2287,7 +2502,296 @@ function closeDetailModal() {
     mod.classList.remove('flex');
 }
 
+async function resolvePhotoBase64(fotoVal) {
+    const s = String(fotoVal || '').trim();
+    if (!s) return null;
+    if (s.indexOf('data:image/') === 0) return s;
+    if (photoBase64Cache[s]) return photoBase64Cache[s];
+
+    if (!IS_OFFLINE && navigator.onLine && authToken && s.indexOf('http') === 0) {
+        try {
+            const res = await apiGet('getImageBase64', { url: s });
+            if (res && res.result === 'success' && res.base64) {
+                photoBase64Cache[s] = res.base64;
+                return res.base64;
+            }
+        } catch (e) {
+            console.warn('Gagal mengambil gambar untuk unduh/export:', e);
+        }
+    }
+    return null;
+}
+
+function dataUrlToBlob(dataUrl) {
+    const parts = dataUrl.split(',');
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    const bstr = atob(parts[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+        u8arr[n] = bstr.charCodeAt(n);
+    }
+    return { blob: new Blob([u8arr], { type: mime }), ext: mime.indexOf('png') > -1 ? 'png' : 'jpg' };
+}
+
+async function downloadReportPhoto(idSistem) {
+    const r = findReportById(idSistem);
+    if (!r || !isValidFoto(r.Foto_Dokumentasi)) {
+        showToast('Foto tidak tersedia.', true);
+        return;
+    }
+
+    showToast('Menyiapkan unduhan foto...');
+    const dataUrl = await resolvePhotoBase64(r.Foto_Dokumentasi);
+    if (!dataUrl) {
+        window.open(r.Foto_Dokumentasi, '_blank');
+        return;
+    }
+
+    const converted = dataUrlToBlob(dataUrl);
+    const url = URL.createObjectURL(converted.blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Foto_' + (r.ID_Sistem || 'SIMPRO') + '.' + converted.ext;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Foto berhasil diunduh!');
+}
+
+// --- MODAL EDIT LAPORAN ---
+function updateEditBangsaInduk() {
+    const spEl = document.getElementById('edit-rep-spesies');
+    if (!spEl) return;
+    const list = spEl.value === 'Sapi' ? listSapi : listBabi;
+    updateBangsaList('edit-rep-bangsa-induk', list);
+    updateBangsaList('edit-rep-pejantan', list);
+}
+
+function handleEditLaporanFotoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    compressImageHD(file, 1280, 0.85, function(dataUrl) {
+        document.getElementById('edit-rep-foto-preview').src = dataUrl;
+        document.getElementById('edit-rep-foto-preview').classList.remove('hidden');
+        document.getElementById('edit-rep-foto-placeholder').classList.add('hidden');
+        document.getElementById('edit-rep-foto-data').value = dataUrl;
+        document.getElementById('edit-rep-clear-foto').value = 'false';
+        showToast('Foto baru disiapkan (HD)!');
+    });
+}
+
+function clearEditReportFoto() {
+    document.getElementById('edit-rep-foto-preview').src = '';
+    document.getElementById('edit-rep-foto-preview').classList.add('hidden');
+    document.getElementById('edit-rep-foto-placeholder').classList.remove('hidden');
+    document.getElementById('edit-rep-foto-data').value = '';
+    document.getElementById('edit-rep-clear-foto').value = 'true';
+    document.getElementById('edit-rep-foto-file').value = '';
+    showToast('Foto ditandai untuk dihapus saat disimpan.');
+}
+
+function getEditGPSLocation() {
+    const st = document.getElementById('edit-rep-gps-status');
+    st.innerText = 'Melacak...';
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+            const coords = pos.coords.latitude.toFixed(5) + ',' + pos.coords.longitude.toFixed(5);
+            document.getElementById('edit-rep-gps-tampil').value = coords;
+            document.getElementById('edit-rep-gps-hidden').value = coords;
+            st.innerText = 'Akurasi GPS didapatkan';
+        }, () => {
+            st.innerText = 'GPS tidak aktif. Nyalakan Lokasi HP.';
+        }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+}
+
+function openEditReportModal(idSistem) {
+    const r = findReportById(idSistem);
+    if (!r) return;
+    if (!canEditReport(r)) {
+        showToast('Anda hanya dapat mengedit laporan milik Anda sendiri.', true);
+        return;
+    }
+
+    document.getElementById('edit-rep-id').value = r.ID_Sistem;
+    document.getElementById('edit-rep-badge').innerText = r.ID_Sistem + ' (' + r.Petugas + ')';
+    document.getElementById('edit-rep-layanan').value = r.Layanan;
+    document.getElementById('edit-rep-layanan-label').value = r.Layanan;
+    document.getElementById('edit-rep-tanggal').value = r.Tanggal || '';
+
+    document.getElementById('edit-rep-peternak').value = r.Peternak || '';
+    document.getElementById('edit-rep-kontak').value = r.Kontak || '';
+
+    const kecEl = document.getElementById('edit-rep-kecamatan');
+    if (r.Kecamatan && kecEl) {
+        kecEl.value = r.Kecamatan;
+        updateDesaSelect('edit-rep-kecamatan', 'edit-rep-lokasi');
+    }
+    const lokEl = document.getElementById('edit-rep-lokasi');
+    if (r.Lokasi && lokEl) lokEl.value = r.Lokasi;
+
+    document.getElementById('edit-rep-gps-tampil').value = r.GPS || '';
+    document.getElementById('edit-rep-gps-hidden').value = r.GPS || '';
+    document.getElementById('edit-rep-gps-status').innerText = '';
+
+    document.getElementById('edit-rep-spesies').value = r.Spesies || 'Sapi';
+    updateEditBangsaInduk();
+    document.getElementById('edit-rep-id-hewan').value = r.ID_Hewan || '';
+    document.getElementById('edit-rep-eartag').value = r.ID_Eartag || '';
+    if (r.Bangsa_Induk) document.getElementById('edit-rep-bangsa-induk').value = r.Bangsa_Induk;
+
+    // Tampilkan parameter khusus sesuai layanan
+    document.getElementById('edit-rep-riwayat-ib').classList.add('hidden');
+    document.getElementById('edit-rep-fields-ib').classList.add('hidden');
+    document.getElementById('edit-rep-fields-pkb').classList.add('hidden');
+    document.getElementById('edit-rep-fields-kelahiran').classList.add('hidden');
+
+    if (r.Layanan === 'IB') {
+        document.getElementById('edit-rep-fields-ib').classList.remove('hidden');
+        document.getElementById('edit-rep-ib-ke').value = r.IB_Ke || '1';
+        if (r.Bangsa_Pejantan) document.getElementById('edit-rep-pejantan').value = r.Bangsa_Pejantan;
+        document.getElementById('edit-rep-id-pejantan').value = r.ID_Pejantan || '';
+        document.getElementById('edit-rep-id-pembuatan').value = r.ID_Pembuatan || '';
+    } else {
+        document.getElementById('edit-rep-riwayat-ib').classList.remove('hidden');
+        document.getElementById('edit-rep-tgl-ib-lalu').value = r.Tgl_IB_Lalu || '';
+        document.getElementById('edit-rep-pelapor-ib-lalu').value = r.Pelapor_IB_Lalu || '';
+        if (r.Layanan === 'PKB') {
+            document.getElementById('edit-rep-fields-pkb').classList.remove('hidden');
+            document.getElementById('edit-rep-hasil-pkb').value = r.Hasil_PKB || 'Bunting';
+            document.getElementById('edit-rep-usia-bunting').value = r.Usia_Kebuntingan || '';
+        } else if (r.Layanan === 'Kelahiran') {
+            document.getElementById('edit-rep-fields-kelahiran').classList.remove('hidden');
+            document.getElementById('edit-rep-nama-pedet').value = r.Nama_Pedet || '';
+            document.getElementById('edit-rep-status-lahir').value = r.Status_Lahir || 'Hidup Normal Jantan';
+        }
+    }
+
+    // Preview Foto eksisting
+    document.getElementById('edit-rep-foto-file').value = '';
+    document.getElementById('edit-rep-clear-foto').value = 'false';
+    document.getElementById('edit-rep-foto-data').value = r.Foto_Dokumentasi || '';
+    const prevImg = document.getElementById('edit-rep-foto-preview');
+    const prevPh = document.getElementById('edit-rep-foto-placeholder');
+    if (isValidFoto(r.Foto_Dokumentasi)) {
+        prevImg.src = getDisplayPhotoUrl(r.Foto_Dokumentasi, 1280);
+        prevImg.classList.remove('hidden');
+        prevPh.classList.add('hidden');
+    } else {
+        prevImg.src = '';
+        prevImg.classList.add('hidden');
+        prevPh.classList.remove('hidden');
+    }
+
+    const mod = document.getElementById('edit-report-modal');
+    mod.classList.remove('hidden');
+    mod.classList.add('flex');
+}
+
+function closeEditReportModal() {
+    const mod = document.getElementById('edit-report-modal');
+    mod.classList.add('hidden');
+    mod.classList.remove('flex');
+}
+
+async function submitEditReport(evt) {
+    evt.preventDefault();
+    const btn = document.getElementById('btn-submit-edit-report');
+    const origHtml = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> MENYIMPAN PERUBAHAN...';
+    btn.disabled = true;
+
+    const idSistem = document.getElementById('edit-rep-id').value;
+    const layanan = document.getElementById('edit-rep-layanan').value;
+    const clearFoto = document.getElementById('edit-rep-clear-foto').value === 'true';
+
+    const payload = {
+        ID_Sistem: idSistem,
+        Layanan: layanan,
+        Tanggal: document.getElementById('edit-rep-tanggal').value,
+        Peternak: document.getElementById('edit-rep-peternak').value.trim(),
+        Kontak: document.getElementById('edit-rep-kontak').value.trim(),
+        Kecamatan: document.getElementById('edit-rep-kecamatan').value,
+        Lokasi: document.getElementById('edit-rep-lokasi').value,
+        GPS: document.getElementById('edit-rep-gps-hidden').value,
+        Spesies: document.getElementById('edit-rep-spesies').value,
+        ID_Hewan: document.getElementById('edit-rep-id-hewan').value.trim().toUpperCase(),
+        ID_Eartag: document.getElementById('edit-rep-eartag').value.trim().toUpperCase(),
+        Bangsa_Induk: document.getElementById('edit-rep-bangsa-induk').value,
+        clearFoto: clearFoto ? 'true' : 'false',
+        Foto_Dokumentasi: clearFoto ? '' : document.getElementById('edit-rep-foto-data').value
+    };
+
+    if (layanan === 'IB') {
+        payload.IB_Ke = document.getElementById('edit-rep-ib-ke').value;
+        payload.Bangsa_Pejantan = document.getElementById('edit-rep-pejantan').value;
+        payload.ID_Pejantan = document.getElementById('edit-rep-id-pejantan').value.trim().toUpperCase();
+        payload.ID_Pembuatan = document.getElementById('edit-rep-id-pembuatan').value.trim().toUpperCase();
+    } else {
+        payload.Tgl_IB_Lalu = document.getElementById('edit-rep-tgl-ib-lalu').value;
+        payload.Pelapor_IB_Lalu = document.getElementById('edit-rep-pelapor-ib-lalu').value.trim();
+        if (layanan === 'PKB') {
+            payload.Hasil_PKB = document.getElementById('edit-rep-hasil-pkb').value;
+            payload.Usia_Kebuntingan = document.getElementById('edit-rep-usia-bunting').value.trim();
+        } else if (layanan === 'Kelahiran') {
+            payload.Nama_Pedet = document.getElementById('edit-rep-nama-pedet').value.trim();
+            payload.Status_Lahir = document.getElementById('edit-rep-status-lahir').value;
+        }
+    }
+
+    try {
+        const existingLocal = findReportById(idSistem);
+        const isLocalPending = existingLocal && existingLocal.syncStatus === 'pending';
+
+        let updatedRecord = null;
+        if (IS_OFFLINE || isLocalPending) {
+            updatedRecord = Object.assign({}, existingLocal, payload);
+        } else {
+            const res = await apiPost('updateReport', payload);
+            if (!res || res.result !== 'success' || !res.report) {
+                throw new Error((res && res.message) ? res.message : 'Gagal memperbarui data di server.');
+            }
+            updatedRecord = Object.assign({}, res.report, { syncStatus: 'synced' });
+        }
+
+        const repIdx = reports.findIndex(x => x.ID_Sistem === idSistem);
+        if (repIdx > -1) reports[repIdx] = updatedRecord;
+        const cacheIdx = viewCache.dataItems.findIndex(x => x.ID_Sistem === idSistem);
+        if (cacheIdx > -1) viewCache.dataItems[cacheIdx] = updatedRecord;
+
+        saveOfflineDB();
+        viewCache.dataQueryKey = '';
+        updateDashboard();
+        renderDataList(false);
+        closeEditReportModal();
+        showToast('Data laporan berhasil diperbarui!');
+    } catch (err) {
+        showToast(err.message || 'Gagal memperbarui laporan.', true);
+    } finally {
+        btn.innerHTML = origHtml;
+        btn.disabled = false;
+    }
+}
+
+// --- EXPORT EXCEL DENGAN FOTO TERTANAM & TERKUNCI DI DALAM CELL (EXCELJS) ---
+function getImageDimensions(dataUrl) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve({ width: img.naturalWidth || 400, height: img.naturalHeight || 300 });
+        img.onerror = () => resolve({ width: 400, height: 300 });
+        img.src = dataUrl;
+    });
+}
+
 async function exportToExcel() {
+    if (typeof ExcelJS === 'undefined') {
+        showToast('Library ExcelJS belum termuat. Periksa koneksi internet.', true);
+        return;
+    }
+
     let fd = getFilteredReports();
     if (!IS_OFFLINE && navigator.onLine && authToken) {
         try {
@@ -2304,28 +2808,153 @@ async function exportToExcel() {
         return;
     }
 
-    const aoa = [[
-        "No", "ID Sistem", "Tanggal", "Waktu", "Petugas", "Layanan", "Peternak",
-        "Kontak", "Kecamatan", "Desa/Lokasi", "Spesies", "ID Hewan", "Eartag",
-        "Bangsa Induk", "IB Ke", "ID Pejantan", "Kode Pembuatan", "Bangsa Pejantan",
-        "Hasil PKB", "Usia Bunting", "Nama Pedet", "Status Lahir", "Tgl IB Lalu", "Pelapor IB Lalu"
-    ]];
+    showToast("Menyiapkan file Excel beserta foto... Mohon tunggu.");
+
+    // Ambil Base64 foto secara paralel bertahap (maks 4 sekaligus) agar cepat & rapi
+    const resolvedPhotos = new Array(fd.length).fill(null);
+    const batchSize = 4;
+    for (let i = 0; i < fd.length; i += batchSize) {
+        const slice = fd.slice(i, i + batchSize);
+        await Promise.all(slice.map(async (r, subIdx) => {
+            if (isValidFoto(r.Foto_Dokumentasi)) {
+                const b64 = await resolvePhotoBase64(r.Foto_Dokumentasi);
+                if (b64) {
+                    const dims = await getImageDimensions(b64);
+                    resolvedPhotos[i + subIdx] = { base64: b64, dims: dims };
+                }
+            }
+        }));
+    }
+
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'SIMPRO PUSKESWAN Camplong';
+    wb.created = new Date();
+
+    const ws = wb.addWorksheet('Laporan_SIMPRO', {
+        views: [{ state: 'frozen', ySplit: 1 }]
+    });
+
+    const columns = [
+        { header: 'No', width: 6 },
+        { header: 'ID Sistem', width: 19 },
+        { header: 'Tanggal', width: 13 },
+        { header: 'Waktu', width: 9 },
+        { header: 'Petugas', width: 22 },
+        { header: 'Layanan', width: 12 },
+        { header: 'Peternak', width: 20 },
+        { header: 'Kontak', width: 15 },
+        { header: 'Kecamatan', width: 18 },
+        { header: 'Desa/Lokasi', width: 18 },
+        { header: 'Spesies', width: 10 },
+        { header: 'ID Hewan', width: 14 },
+        { header: 'Eartag', width: 15 },
+        { header: 'Bangsa Induk', width: 16 },
+        { header: 'IB Ke', width: 8 },
+        { header: 'ID Pejantan', width: 14 },
+        { header: 'Kode Pembuatan', width: 16 },
+        { header: 'Bangsa Pejantan', width: 17 },
+        { header: 'Hasil PKB', width: 14 },
+        { header: 'Usia Bunting', width: 14 },
+        { header: 'Nama Pedet', width: 15 },
+        { header: 'Status Lahir', width: 18 },
+        { header: 'Tgl IB Lalu', width: 13 },
+        { header: 'Pelapor IB Lalu', width: 18 },
+        { header: 'Foto Dokumentasi', width: 26 }
+    ];
+    ws.columns = columns;
+
+    // Gaya Header
+    const headerRow = ws.getRow(1);
+    headerRow.height = 28;
+    headerRow.eachCell((cell) => {
+        cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10 };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF059669' } };
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+        cell.border = {
+            top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+    });
+
+    const photoColIdx0 = 24; // Kolom ke-25 (Y), 0-based
 
     fd.forEach((r, idx) => {
-        aoa.push([
+        const photoEntry = resolvedPhotos[idx];
+        const rowValues = [
             idx + 1, r.ID_Sistem, r.Tanggal, r.Waktu, r.Petugas, r.Layanan, r.Peternak,
             r.Kontak, r.Kecamatan, r.Lokasi, r.Spesies, r.ID_Hewan, r.ID_Eartag,
             r.Bangsa_Induk, r.IB_Ke || '-', r.ID_Pejantan || '-', r.ID_Pembuatan || '-', r.Bangsa_Pejantan || '-',
             r.Hasil_PKB || '-', r.Usia_Kebuntingan || '-', r.Nama_Pedet || '-', r.Status_Lahir || '-',
-            r.Tgl_IB_Lalu || '-', r.Pelapor_IB_Lalu || '-'
-        ]);
+            r.Tgl_IB_Lalu || '-', r.Pelapor_IB_Lalu || '-',
+            photoEntry ? '' : '-'
+        ];
+
+        const excelRow = ws.addRow(rowValues);
+        excelRow.eachCell((cell, colNumber) => {
+            cell.alignment = {
+                vertical: 'middle',
+                horizontal: (colNumber === 1 || colNumber === 25) ? 'center' : 'left',
+                wrapText: true
+            };
+            cell.font = { size: 10 };
+            cell.border = {
+                top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+            };
+        });
+
+        if (photoEntry && photoEntry.base64) {
+            const imgW = photoEntry.dims.width;
+            const imgH = photoEntry.dims.height;
+            const rowIdx0 = idx + 1; // 0-based (row 0 = header)
+
+            // Hitung tinggi baris (point) & margin sel agar aspect ratio foto terjaga dan tetap terkunci di dalam sel kolom Y
+            let rowHeightPt = 105;
+            let padX = 0.05;
+            let padY = 0.06;
+
+            if (imgW >= imgH) {
+                rowHeightPt = Math.max(85, Math.min(145, Math.round((170 * (imgH / imgW)) * 0.75)));
+            } else {
+                rowHeightPt = 140;
+                const targetWidthPx = 175 * (imgW / imgH);
+                padX = Math.max(0.06, Math.min(0.32, (1 - (targetWidthPx / 185)) / 2));
+            }
+            excelRow.height = rowHeightPt;
+
+            const ext = photoEntry.base64.indexOf('image/png') > -1 ? 'png' : 'jpeg';
+            const imgId = wb.addImage({
+                base64: photoEntry.base64,
+                extension: ext
+            });
+
+            ws.addImage(imgId, {
+                tl: { col: photoColIdx0 + padX, row: rowIdx0 + padY },
+                br: { col: photoColIdx0 + (1 - padX), row: rowIdx0 + (1 - padY) },
+                editAs: 'twoCell'
+            });
+        } else {
+            excelRow.height = 24;
+        }
     });
 
-    const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    XLSX.utils.book_append_sheet(wb, ws, "Laporan_SIMPRO");
-    XLSX.writeFile(wb, 'Data_Laporan_SIMPRO_' + activeLayananFilter + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
-    showToast("Laporan Excel berhasil diunduh!");
+    const buffer = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Data_Laporan_SIMPRO_' + activeLayananFilter + '_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Laporan Excel beserta foto berhasil diunduh!");
 }
 
 
