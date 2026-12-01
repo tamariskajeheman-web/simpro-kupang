@@ -1519,27 +1519,37 @@ function compressImageToBase64(file, maxSize, callback) {
     reader.readAsDataURL(file);
 }
 
-// --- KOMPRESI FOTO LAPORAN HD (DISIMPAN KE GOOGLE DRIVE) ---
+// --- KOMPRESI FOTO LAPORAN (HEMAT KAPASITAS & TAJAM UNTUK CETAK/PRINT) ---
 function compressImageHD(file, maxSize, quality, callback) {
+    const targetMax = maxSize || 1600;
+    const targetQuality = quality || 0.85;
     const reader = new FileReader();
     reader.onload = function(e) {
+        const rawDataUrl = e.target.result;
         const img = new Image();
         img.onload = function() {
             let w = img.width;
             let h = img.height;
+            // Jika file asli sudah hemat (<= 350 KB) dan dimensinya <= batas, pakai langsung agar bebas kompresi ulang
+            if (file.size <= 350 * 1024 && w <= targetMax && h <= targetMax && (file.type === 'image/jpeg' || file.type === 'image/png')) {
+                callback(rawDataUrl);
+                return;
+            }
             if (w > h) {
-                if (w > maxSize) { h = Math.round(h * (maxSize / w)); w = maxSize; }
+                if (w > targetMax) { h = Math.round(h * (targetMax / w)); w = targetMax; }
             } else {
-                if (h > maxSize) { w = Math.round(w * (maxSize / h)); h = maxSize; }
+                if (h > targetMax) { w = Math.round(w * (targetMax / h)); h = targetMax; }
             }
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
             canvas.width = w;
             canvas.height = h;
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(img, 0, 0, w, h);
-            callback(canvas.toDataURL('image/jpeg', quality || 0.85));
+            callback(canvas.toDataURL('image/jpeg', targetQuality));
         };
-        img.src = e.target.result;
+        img.src = rawDataUrl;
     };
     reader.readAsDataURL(file);
 }
@@ -2007,12 +2017,12 @@ function getGPSLocation() {
 function handleLaporanFotoUpload(event, previewId, fallbackId, inputDataId) {
     const file = event.target.files[0];
     if (!file) return;
-    compressImageHD(file, 1280, 0.85, function(dataUrl) {
+    compressImageHD(file, 1600, 0.85, function(dataUrl) {
         document.getElementById(previewId).src = dataUrl;
         document.getElementById(previewId).classList.remove('hidden');
         document.getElementById(fallbackId).classList.add('hidden');
         document.getElementById(inputDataId).value = dataUrl;
-        showToast('Foto HD dilampirkan!');
+        showToast('Foto siap cetak dilampirkan!');
     });
 }
 
@@ -2270,11 +2280,21 @@ function isValidFoto(foto) {
     return Boolean(foto && (String(foto).indexOf('data:image/') === 0 || String(foto).indexOf('http') === 0));
 }
 
+function extractClientDriveId(urlStr) {
+    const s = String(urlStr || '').trim();
+    const m1 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (m1) return m1[1];
+    const m2 = s.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if (m2) return m2[1];
+    return '';
+}
+
 function getDisplayPhotoUrl(foto, thumbWidth) {
     const s = String(foto || '');
     if (!s) return '';
-    if (thumbWidth && s.indexOf('drive.google.com/thumbnail') > -1) {
-        return s.replace(/sz=w\d+/, 'sz=w' + thumbWidth);
+    const driveId = extractClientDriveId(s);
+    if (driveId) {
+        return 'https://lh3.googleusercontent.com/d/' + driveId + (thumbWidth ? '=w' + thumbWidth : '=s0');
     }
     return s;
 }
@@ -2319,7 +2339,7 @@ function drawReportsTable(items, totalCount) {
             : '<i class="fas fa-check-circle text-emerald-500" title="Tersinkron"></i>';
 
         const fotoCell = isValidFoto(r.Foto_Dokumentasi)
-            ? '<img src="' + escapeHtml(getDisplayPhotoUrl(r.Foto_Dokumentasi, 200)) + '" alt="Foto" loading="lazy" class="w-12 h-12 object-contain bg-slate-100 rounded-lg border mx-auto">'
+            ? '<img src="' + escapeHtml(getDisplayPhotoUrl(r.Foto_Dokumentasi, 400)) + '" alt="Foto" loading="lazy" class="w-12 h-12 object-contain bg-slate-100 rounded-lg border mx-auto">'
             : '<span class="text-[10px] text-slate-400">-</span>';
 
         const aksiCell = canEditReport(r)
@@ -2424,7 +2444,7 @@ function openDetailModal(idSistem) {
 
     let fotoSection = '';
     if (isValidFoto(r.Foto_Dokumentasi)) {
-        const fullPhotoUrl = getDisplayPhotoUrl(r.Foto_Dokumentasi, 1280);
+        const fullPhotoUrl = getDisplayPhotoUrl(r.Foto_Dokumentasi, 0);
         fotoSection = '<div class="mt-4 text-center">' +
             '<p class="text-[9px] text-amber-600 font-bold uppercase mb-2">Foto Dokumentasi (Tampilan Penuh)</p>' +
             '<div class="w-full rounded-xl border bg-slate-100 p-1 shadow-sm overflow-hidden">' +
@@ -2573,13 +2593,13 @@ function updateEditBangsaInduk() {
 function handleEditLaporanFotoUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
-    compressImageHD(file, 1280, 0.85, function(dataUrl) {
+    compressImageHD(file, 1600, 0.85, function(dataUrl) {
         document.getElementById('edit-rep-foto-preview').src = dataUrl;
         document.getElementById('edit-rep-foto-preview').classList.remove('hidden');
         document.getElementById('edit-rep-foto-placeholder').classList.add('hidden');
         document.getElementById('edit-rep-foto-data').value = dataUrl;
         document.getElementById('edit-rep-clear-foto').value = 'false';
-        showToast('Foto baru disiapkan (HD)!');
+        showToast('Foto baru siap cetak disiapkan!');
     });
 }
 
@@ -2677,7 +2697,7 @@ function openEditReportModal(idSistem) {
     const prevImg = document.getElementById('edit-rep-foto-preview');
     const prevPh = document.getElementById('edit-rep-foto-placeholder');
     if (isValidFoto(r.Foto_Dokumentasi)) {
-        prevImg.src = getDisplayPhotoUrl(r.Foto_Dokumentasi, 1280);
+        prevImg.src = getDisplayPhotoUrl(r.Foto_Dokumentasi, 0);
         prevImg.classList.remove('hidden');
         prevPh.classList.add('hidden');
     } else {
@@ -2859,7 +2879,7 @@ async function exportToExcel() {
         { header: 'Status Lahir', width: 18 },
         { header: 'Tgl IB Lalu', width: 13 },
         { header: 'Pelapor IB Lalu', width: 18 },
-        { header: 'Foto Dokumentasi', width: 26 }
+        { header: 'Foto Dokumentasi', width: 28 }
     ];
     ws.columns = columns;
 
@@ -2879,6 +2899,10 @@ async function exportToExcel() {
     });
 
     const photoColIdx0 = 24; // Kolom ke-25 (Y), 0-based
+    const EMU_PER_PX = 9525;
+    const cellWidthPx = 200; // Setara lebar kolom 28 di Excel
+    const maxDrawW = 184;
+    const maxDrawH = 140;
 
     fd.forEach((r, idx) => {
         const photoEntry = resolvedPhotos[idx];
@@ -2908,23 +2932,21 @@ async function exportToExcel() {
         });
 
         if (photoEntry && photoEntry.base64) {
-            const imgW = photoEntry.dims.width;
-            const imgH = photoEntry.dims.height;
+            const imgW = photoEntry.dims.width || 400;
+            const imgH = photoEntry.dims.height || 300;
             const rowIdx0 = idx + 1; // 0-based (row 0 = header)
 
-            // Hitung tinggi baris (point) & margin sel agar aspect ratio foto terjaga dan tetap terkunci di dalam sel kolom Y
-            let rowHeightPt = 105;
-            let padX = 0.05;
-            let padY = 0.06;
+            // Hitung ukuran presisi menjaga aspect ratio di tengah cell Kolom Y
+            const scale = Math.min(maxDrawW / imgW, maxDrawH / imgH);
+            const drawW = Math.max(40, Math.round(imgW * scale));
+            const drawH = Math.max(40, Math.round(imgH * scale));
 
-            if (imgW >= imgH) {
-                rowHeightPt = Math.max(85, Math.min(145, Math.round((170 * (imgH / imgW)) * 0.75)));
-            } else {
-                rowHeightPt = 140;
-                const targetWidthPx = 175 * (imgW / imgH);
-                padX = Math.max(0.06, Math.min(0.32, (1 - (targetWidthPx / 185)) / 2));
-            }
+            const rowHeightPt = Math.max(90, Math.round((drawH + 14) * 0.75));
             excelRow.height = rowHeightPt;
+            const cellHeightPx = Math.round(rowHeightPt / 0.75);
+
+            const leftPx = Math.max(4, Math.round((cellWidthPx - drawW) / 2));
+            const topPx = Math.max(4, Math.round((cellHeightPx - drawH) / 2));
 
             const ext = photoEntry.base64.indexOf('image/png') > -1 ? 'png' : 'jpeg';
             const imgId = wb.addImage({
@@ -2933,8 +2955,22 @@ async function exportToExcel() {
             });
 
             ws.addImage(imgId, {
-                tl: { col: photoColIdx0 + padX, row: rowIdx0 + padY },
-                br: { col: photoColIdx0 + (1 - padX), row: rowIdx0 + (1 - padY) },
+                tl: {
+                    col: photoColIdx0,
+                    row: rowIdx0,
+                    nativeCol: photoColIdx0,
+                    nativeColOff: leftPx * EMU_PER_PX,
+                    nativeRow: rowIdx0,
+                    nativeRowOff: topPx * EMU_PER_PX
+                },
+                br: {
+                    col: photoColIdx0,
+                    row: rowIdx0,
+                    nativeCol: photoColIdx0,
+                    nativeColOff: (leftPx + drawW) * EMU_PER_PX,
+                    nativeRow: rowIdx0,
+                    nativeRowOff: (topPx + drawH) * EMU_PER_PX
+                },
                 editAs: 'twoCell'
             });
         } else {
