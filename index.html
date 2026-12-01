@@ -2806,6 +2806,387 @@ function getImageDimensions(dataUrl) {
     });
 }
 
+const JUKNIS_BULAN_MAP = {
+    '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+    '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+    '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+};
+
+function getExportPeriodLabels() {
+    const fTgl = document.getElementById('filter-tanggal') ? document.getElementById('filter-tanggal').value : '';
+    const fBulan = document.getElementById('filter-bulan') ? document.getElementById('filter-bulan').value : 'Semua';
+    const fTahun = document.getElementById('filter-tahun') ? document.getElementById('filter-tahun').value : 'Semua';
+
+    if (fTgl) {
+        const d = new Date(fTgl);
+        if (!isNaN(d.getTime())) {
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            return { tahun: String(d.getFullYear()), bulan: JUKNIS_BULAN_MAP[mm] || mm };
+        }
+    }
+    return {
+        tahun: fTahun !== 'Semua' ? fTahun : String(new Date().getFullYear()),
+        bulan: fBulan !== 'Semua' ? (JUKNIS_BULAN_MAP[fBulan] || fBulan) : 'Semua Bulan'
+    };
+}
+
+function resolvePetugasLabel(subsetReports) {
+    const names = [];
+    const seen = new Set();
+    subsetReports.forEach(r => {
+        const nm = String(r.Petugas || '').trim();
+        if (nm && !seen.has(nm.toLowerCase())) {
+            seen.add(nm.toLowerCase());
+            names.push(nm);
+        }
+    });
+    if (names.length > 0) return names.join(', ');
+    return currentUser && currentUser.name ? currentUser.name : '';
+}
+
+function formatLokasiExport(r) {
+    const lok = String(r.Lokasi || '').trim();
+    const kec = String(r.Kecamatan || '').trim();
+    if (lok && kec && lok.toLowerCase() !== kec.toLowerCase()) return lok + ', ' + kec;
+    return lok || kec || '-';
+}
+
+function applyThinBorder(cell, colorArgb) {
+    const col = { style: 'thin', color: { argb: colorArgb || 'FF94A3B8' } };
+    cell.border = { top: col, left: col, bottom: col, right: col };
+}
+
+function embedPhotoInCell(wb, ws, excelRow, photoColIdx0, photoEntry, cellWidthPx) {
+    const imgW = photoEntry.dims.width || 400;
+    const imgH = photoEntry.dims.height || 300;
+    const rowIdx0 = excelRow.number - 1;
+    const EMU_PER_PX = 9525;
+    const maxDrawW = cellWidthPx - 16;
+    const maxDrawH = 140;
+
+    const scale = Math.min(maxDrawW / imgW, maxDrawH / imgH);
+    const drawW = Math.max(40, Math.round(imgW * scale));
+    const drawH = Math.max(40, Math.round(imgH * scale));
+
+    const rowHeightPt = Math.max(90, Math.round((drawH + 14) * 0.75));
+    excelRow.height = rowHeightPt;
+    const cellHeightPx = Math.round(rowHeightPt / 0.75);
+
+    const leftPx = Math.max(4, Math.round((cellWidthPx - drawW) / 2));
+    const topPx = Math.max(4, Math.round((cellHeightPx - drawH) / 2));
+
+    const ext = photoEntry.base64.indexOf('image/png') > -1 ? 'png' : 'jpeg';
+    const imgId = wb.addImage({ base64: photoEntry.base64, extension: ext });
+
+    ws.addImage(imgId, {
+        tl: {
+            col: photoColIdx0,
+            row: rowIdx0,
+            nativeCol: photoColIdx0,
+            nativeColOff: leftPx * EMU_PER_PX,
+            nativeRow: rowIdx0,
+            nativeRowOff: topPx * EMU_PER_PX
+        },
+        br: {
+            col: photoColIdx0,
+            row: rowIdx0,
+            nativeCol: photoColIdx0,
+            nativeColOff: (leftPx + drawW) * EMU_PER_PX,
+            nativeRow: rowIdx0,
+            nativeRowOff: (topPx + drawH) * EMU_PER_PX
+        },
+        editAs: 'twoCell'
+    });
+}
+
+const JUKNIS_TEMPLATES = {
+    IB: {
+        sheetName: 'Laporan IB',
+        title: 'LAPORAN PELAKSANAAN INSEMINASI BUATAN (IB)',
+        hasSpacerAfterYear: true,
+        colWidths: [6, 13, 20, 20, 15, 13, 14, 7, 7, 7, 13, 14, 17, 16, 28],
+        headers: [
+            'No', 'Tanggal IB', 'Lokasi', 'Nama Peternak', 'No Telepon',
+            'ID Hewan', 'eartag', 'IB 1', 'IB 2', 'IB 3',
+            'ID Pejantan', 'ID Pembuatan', 'Bangsa Pejantan', 'Jenis Induk', 'Dokumentasi'
+        ],
+        centerCols: [1, 2, 8, 9, 10, 15],
+        sigLeftCol: 3,   // Kolom C
+        sigRightCol: 12, // Kolom L
+        mapRow: (r, idx, hasPhoto) => {
+            const ibKe = String(r.IB_Ke || '').trim();
+            return [
+                idx + 1,
+                r.Tanggal || '',
+                formatLokasiExport(r),
+                r.Peternak || '',
+                r.Kontak || '',
+                r.ID_Hewan || '',
+                r.ID_Eartag || '',
+                ibKe === '1' ? 1 : '',
+                ibKe === '2' ? 1 : '',
+                (ibKe === '3' || ibKe === '4+') ? 1 : '',
+                r.ID_Pejantan || '',
+                r.ID_Pembuatan || '',
+                r.Bangsa_Pejantan || '',
+                r.Bangsa_Induk || '',
+                hasPhoto ? '' : '-'
+            ];
+        },
+        appendTotals: (ws, totalCols, firstDataRow, lastDataRow, hasData) => {
+            const totalRow = ws.addRow(new Array(totalCols).fill(''));
+            totalRow.getCell(1).value = 'Total';
+            ws.mergeCells(totalRow.number, 1, totalRow.number, 7);
+            if (hasData) {
+                totalRow.getCell(8).value = { formula: 'SUM(H' + firstDataRow + ':H' + lastDataRow + ')' };
+                totalRow.getCell(9).value = { formula: 'SUM(I' + firstDataRow + ':I' + lastDataRow + ')' };
+                totalRow.getCell(10).value = { formula: 'SUM(J' + firstDataRow + ':J' + lastDataRow + ')' };
+            } else {
+                totalRow.getCell(8).value = 0;
+                totalRow.getCell(9).value = 0;
+                totalRow.getCell(10).value = 0;
+            }
+            for (let c = 1; c <= totalCols; c++) {
+                const cell = totalRow.getCell(c);
+                cell.font = { bold: true, size: 10 };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                cell.alignment = { vertical: 'middle', horizontal: (c <= 10) ? 'center' : 'left' };
+                applyThinBorder(cell);
+            }
+            totalRow.height = 22;
+
+            const total13Row = ws.addRow(new Array(totalCols).fill(''));
+            total13Row.getCell(1).value = 'Total 1-3';
+            ws.mergeCells(total13Row.number, 1, total13Row.number, 7);
+            ws.mergeCells(total13Row.number, 8, total13Row.number, 10);
+            total13Row.getCell(8).value = { formula: 'SUM(H' + totalRow.number + ':J' + totalRow.number + ')' };
+            for (let c = 1; c <= totalCols; c++) {
+                const cell = total13Row.getCell(c);
+                cell.font = { bold: true, size: 10 };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+                cell.alignment = { vertical: 'middle', horizontal: 'center' };
+                applyThinBorder(cell);
+            }
+            total13Row.height = 22;
+        }
+    },
+    Kelahiran: {
+        sheetName: 'Laporan Kelahiran',
+        title: 'LAPORAN KELAHIRAN IB',
+        hasSpacerAfterYear: false,
+        colWidths: [6, 20, 20, 16, 15, 16, 11, 13, 18, 13, 18, 18, 28],
+        headers: [
+            'No', 'Lokasi', 'Nama Peternak', 'ID Peternak', 'Eartage Induk',
+            'Nama Pedet', 'Spesies', 'Tanggal Lahir', 'status_lahir', 'tanggal_ib',
+            'Pelapor IB', 'Pelapor Kelahiran', 'Dokumentasi'
+        ],
+        centerCols: [1, 7, 8, 10, 13],
+        sigLeftCol: 2,   // Kolom B
+        sigRightCol: 11, // Kolom K
+        mapRow: (r, idx, hasPhoto) => [
+            idx + 1,
+            formatLokasiExport(r),
+            r.Peternak || '',
+            r.Kontak || '',
+            r.ID_Eartag || '',
+            r.Nama_Pedet || '',
+            r.Spesies || '',
+            r.Tanggal || '',
+            r.Status_Lahir || '',
+            r.Tgl_IB_Lalu || '',
+            r.Pelapor_IB_Lalu || '',
+            r.Petugas || '',
+            hasPhoto ? '' : '-'
+        ],
+        appendTotals: (ws, totalCols, firstDataRow, lastDataRow, hasData) => {
+            const totalRow = ws.addRow(new Array(totalCols).fill(''));
+            totalRow.getCell(2).value = 'Total';
+            totalRow.getCell(3).value = hasData
+                ? { formula: 'COUNTA(C' + firstDataRow + ':C' + lastDataRow + ')' }
+                : 0;
+            for (let c = 1; c <= totalCols; c++) {
+                const cell = totalRow.getCell(c);
+                cell.font = { bold: true, size: 10 };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                cell.alignment = { vertical: 'middle', horizontal: (c === 2 || c === 3) ? 'center' : 'left' };
+                applyThinBorder(cell);
+            }
+            totalRow.height = 22;
+        }
+    },
+    PKB: {
+        sheetName: 'Laporan PKb',
+        title: 'LAPORAN PELAKSANAAN PEMERIKSAAN KEBUNTINGAN (PKb)',
+        hasSpacerAfterYear: false,
+        colWidths: [6, 20, 20, 16, 13, 15, 11, 13, 18, 13, 18, 28],
+        headers: [
+            'No', 'Lokasi', 'Nama Peternak', 'ID Peternak', 'ID Hewan',
+            'Eartage', 'Spesies', 'Tanggal PKB', 'Umur Kebuntingan', 'Tanggal IB',
+            'Pelapor IB', 'Dokumentasi'
+        ],
+        centerCols: [1, 7, 8, 10, 12],
+        sigLeftCol: 2,   // Kolom B
+        sigRightCol: 10, // Kolom J
+        mapRow: (r, idx, hasPhoto) => {
+            let umur = String(r.Usia_Kebuntingan || '').trim();
+            if (!umur || String(r.Hasil_PKB || '') === 'Tidak Bunting') {
+                umur = r.Hasil_PKB ? (umur ? r.Hasil_PKB + ' (' + umur + ')' : r.Hasil_PKB) : '';
+            }
+            return [
+                idx + 1,
+                formatLokasiExport(r),
+                r.Peternak || '',
+                r.Kontak || '',
+                r.ID_Hewan || '',
+                r.ID_Eartag || '',
+                r.Spesies || '',
+                r.Tanggal || '',
+                umur,
+                r.Tgl_IB_Lalu || '',
+                r.Pelapor_IB_Lalu || '',
+                hasPhoto ? '' : '-'
+            ];
+        },
+        appendTotals: (ws, totalCols, firstDataRow, lastDataRow, hasData) => {
+            const totalRow = ws.addRow(new Array(totalCols).fill(''));
+            totalRow.getCell(2).value = 'Total';
+            totalRow.getCell(3).value = hasData
+                ? { formula: 'COUNTA(C' + firstDataRow + ':C' + lastDataRow + ')' }
+                : 0;
+            for (let c = 1; c <= totalCols; c++) {
+                const cell = totalRow.getCell(c);
+                cell.font = { bold: true, size: 10 };
+                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                cell.alignment = { vertical: 'middle', horizontal: (c === 2 || c === 3) ? 'center' : 'left' };
+                applyThinBorder(cell);
+            }
+            totalRow.height = 22;
+        }
+    }
+};
+
+function buildJuknisWorksheet(wb, layananKey, subsetReports, photoLookup, period) {
+    const cfg = JUKNIS_TEMPLATES[layananKey];
+    const totalCols = cfg.headers.length;
+    const photoColIdx0 = totalCols - 1;
+    const cellWidthPx = 200; // Lebar kolom Dokumentasi = 28 (~200px)
+    const petugasLabel = resolvePetugasLabel(subsetReports);
+
+    const ws = wb.addWorksheet(cfg.sheetName);
+    ws.columns = cfg.colWidths.map(w => ({ width: w }));
+
+    // 1. Kop Surat Resmi
+    const rTitle = ws.addRow([cfg.title]);
+    ws.mergeCells(rTitle.number, 1, rTitle.number, totalCols);
+    rTitle.getCell(1).font = { bold: true, size: 13 };
+    rTitle.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+    rTitle.height = 24;
+
+    const rYear = ws.addRow(['TAHUN ' + period.tahun]);
+    ws.mergeCells(rYear.number, 1, rYear.number, totalCols);
+    rYear.getCell(1).font = { bold: true, size: 11 };
+    rYear.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+    rYear.height = 20;
+
+    if (cfg.hasSpacerAfterYear) {
+        ws.addRow([]);
+    }
+
+    const rNama = ws.addRow(['Nama : ' + petugasLabel]);
+    ws.mergeCells(rNama.number, 1, rNama.number, 6);
+    rNama.getCell(1).font = { bold: true, size: 10 };
+    rNama.getCell(1).alignment = { horizontal: 'left', vertical: 'middle' };
+    rNama.height = 18;
+
+    const rBulan = ws.addRow(['Bulan : ' + period.bulan]);
+    ws.mergeCells(rBulan.number, 1, rBulan.number, 6);
+    rBulan.getCell(1).font = { bold: true, size: 10 };
+    rBulan.getCell(1).alignment = { horizontal: 'left', vertical: 'middle' };
+    rBulan.height = 18;
+
+    // 2. Header Tabel
+    const headerRow = ws.addRow(cfg.headers);
+    headerRow.height = 28;
+    headerRow.eachCell((cell) => {
+        cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10 };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF059669' } };
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+        applyThinBorder(cell, 'FFCBD5E1');
+    });
+    ws.views = [{ state: 'frozen', ySplit: headerRow.number }];
+
+    // 3. Baris Data + Foto Tertanam
+    const firstDataRow = headerRow.number + 1;
+    let lastDataRow = firstDataRow;
+    const hasData = subsetReports.length > 0;
+
+    if (!hasData) {
+        const emptyRow = ws.addRow(new Array(totalCols).fill(''));
+        emptyRow.getCell(1).value = '-';
+        for (let c = 1; c <= totalCols; c++) {
+            emptyRow.getCell(c).alignment = { vertical: 'middle', horizontal: 'center' };
+            applyThinBorder(emptyRow.getCell(c));
+        }
+        emptyRow.height = 22;
+        lastDataRow = emptyRow.number;
+    } else {
+        subsetReports.forEach((r, idx) => {
+            const photoEntry = r.Foto_Dokumentasi ? (photoLookup[r.Foto_Dokumentasi] || null) : null;
+            const values = cfg.mapRow(r, idx, Boolean(photoEntry));
+            const excelRow = ws.addRow(values);
+
+            for (let c = 1; c <= totalCols; c++) {
+                const cell = excelRow.getCell(c);
+                cell.font = { size: 10 };
+                cell.alignment = {
+                    vertical: 'middle',
+                    horizontal: cfg.centerCols.includes(c) ? 'center' : 'left',
+                    wrapText: true
+                };
+                applyThinBorder(cell);
+            }
+
+            if (photoEntry && photoEntry.base64) {
+                embedPhotoInCell(wb, ws, excelRow, photoColIdx0, photoEntry, cellWidthPx);
+            } else {
+                excelRow.height = 24;
+            }
+            lastDataRow = excelRow.number;
+        });
+    }
+
+    // 4. Baris Total
+    cfg.appendTotals(ws, totalCols, firstDataRow, lastDataRow, hasData);
+
+    // 5. Blok Tanda Tangan Resmi
+    ws.addRow([]);
+    const sig1 = ws.addRow([]);
+    sig1.getCell(cfg.sigLeftCol).value = 'Kepala Bidang';
+    sig1.getCell(cfg.sigLeftCol).font = { bold: true, size: 10 };
+    sig1.getCell(cfg.sigRightCol).value = 'Petugas,';
+    sig1.getCell(cfg.sigRightCol).font = { bold: true, size: 10 };
+
+    const sig2 = ws.addRow([]);
+    sig2.getCell(cfg.sigLeftCol).value = 'Perbibitan dan Produksi Ternak';
+    sig2.getCell(cfg.sigLeftCol).font = { bold: true, size: 10 };
+
+    ws.addRow([]);
+    ws.addRow([]);
+    ws.addRow([]);
+
+    const sigName = ws.addRow([]);
+    sigName.getCell(cfg.sigLeftCol).value = '………………………………………………';
+    sigName.getCell(cfg.sigLeftCol).font = { bold: true, size: 10 };
+    sigName.getCell(cfg.sigRightCol).value = petugasLabel || '………………………………………………';
+    sigName.getCell(cfg.sigRightCol).font = { bold: true, underline: true, size: 10 };
+
+    const sigNip = ws.addRow([]);
+    sigNip.getCell(cfg.sigLeftCol).value = 'Nip. ………………………………………………';
+    sigNip.getCell(cfg.sigLeftCol).font = { size: 10 };
+    sigNip.getCell(cfg.sigRightCol).value = 'Nip. ………………………………………………';
+    sigNip.getCell(cfg.sigRightCol).font = { size: 10 };
+}
+
 async function exportToExcel() {
     if (typeof ExcelJS === 'undefined') {
         showToast('Library ExcelJS belum termuat. Periksa koneksi internet.', true);
@@ -2828,20 +3209,19 @@ async function exportToExcel() {
         return;
     }
 
-    showToast("Menyiapkan file Excel beserta foto... Mohon tunggu.");
+    showToast("Menyiapkan format Juknis Dinas & foto... Mohon tunggu.");
 
-    // Ambil Base64 foto secara paralel bertahap (maks 4 sekaligus) agar cepat & rapi
-    const resolvedPhotos = new Array(fd.length).fill(null);
+    // Ambil Base64 foto unik secara paralel (maks 4 sekaligus)
+    const uniqueUrls = Array.from(new Set(fd.map(r => r.Foto_Dokumentasi).filter(isValidFoto)));
+    const photoLookup = {};
     const batchSize = 4;
-    for (let i = 0; i < fd.length; i += batchSize) {
-        const slice = fd.slice(i, i + batchSize);
-        await Promise.all(slice.map(async (r, subIdx) => {
-            if (isValidFoto(r.Foto_Dokumentasi)) {
-                const b64 = await resolvePhotoBase64(r.Foto_Dokumentasi);
-                if (b64) {
-                    const dims = await getImageDimensions(b64);
-                    resolvedPhotos[i + subIdx] = { base64: b64, dims: dims };
-                }
+    for (let i = 0; i < uniqueUrls.length; i += batchSize) {
+        const slice = uniqueUrls.slice(i, i + batchSize);
+        await Promise.all(slice.map(async (urlStr) => {
+            const b64 = await resolvePhotoBase64(urlStr);
+            if (b64) {
+                const dims = await getImageDimensions(b64);
+                photoLookup[urlStr] = { base64: b64, dims: dims };
             }
         }));
     }
@@ -2849,134 +3229,16 @@ async function exportToExcel() {
     const wb = new ExcelJS.Workbook();
     wb.creator = 'SIMPRO PUSKESWAN Camplong';
     wb.created = new Date();
+    const period = getExportPeriodLabels();
 
-    const ws = wb.addWorksheet('Laporan_SIMPRO', {
-        views: [{ state: 'frozen', ySplit: 1 }]
-    });
-
-    const columns = [
-        { header: 'No', width: 6 },
-        { header: 'ID Sistem', width: 19 },
-        { header: 'Tanggal', width: 13 },
-        { header: 'Waktu', width: 9 },
-        { header: 'Petugas', width: 22 },
-        { header: 'Layanan', width: 12 },
-        { header: 'Peternak', width: 20 },
-        { header: 'Kontak', width: 15 },
-        { header: 'Kecamatan', width: 18 },
-        { header: 'Desa/Lokasi', width: 18 },
-        { header: 'Spesies', width: 10 },
-        { header: 'ID Hewan', width: 14 },
-        { header: 'Eartag', width: 15 },
-        { header: 'Bangsa Induk', width: 16 },
-        { header: 'IB Ke', width: 8 },
-        { header: 'ID Pejantan', width: 14 },
-        { header: 'Kode Pembuatan', width: 16 },
-        { header: 'Bangsa Pejantan', width: 17 },
-        { header: 'Hasil PKB', width: 14 },
-        { header: 'Usia Bunting', width: 14 },
-        { header: 'Nama Pedet', width: 15 },
-        { header: 'Status Lahir', width: 18 },
-        { header: 'Tgl IB Lalu', width: 13 },
-        { header: 'Pelapor IB Lalu', width: 18 },
-        { header: 'Foto Dokumentasi', width: 28 }
-    ];
-    ws.columns = columns;
-
-    // Gaya Header
-    const headerRow = ws.getRow(1);
-    headerRow.height = 28;
-    headerRow.eachCell((cell) => {
-        cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10 };
-        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF059669' } };
-        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-        cell.border = {
-            top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-            left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-            bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-            right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
-        };
-    });
-
-    const photoColIdx0 = 24; // Kolom ke-25 (Y), 0-based
-    const EMU_PER_PX = 9525;
-    const cellWidthPx = 200; // Setara lebar kolom 28 di Excel
-    const maxDrawW = 184;
-    const maxDrawH = 140;
-
-    fd.forEach((r, idx) => {
-        const photoEntry = resolvedPhotos[idx];
-        const rowValues = [
-            idx + 1, r.ID_Sistem, r.Tanggal, r.Waktu, r.Petugas, r.Layanan, r.Peternak,
-            r.Kontak, r.Kecamatan, r.Lokasi, r.Spesies, r.ID_Hewan, r.ID_Eartag,
-            r.Bangsa_Induk, r.IB_Ke || '-', r.ID_Pejantan || '-', r.ID_Pembuatan || '-', r.Bangsa_Pejantan || '-',
-            r.Hasil_PKB || '-', r.Usia_Kebuntingan || '-', r.Nama_Pedet || '-', r.Status_Lahir || '-',
-            r.Tgl_IB_Lalu || '-', r.Pelapor_IB_Lalu || '-',
-            photoEntry ? '' : '-'
-        ];
-
-        const excelRow = ws.addRow(rowValues);
-        excelRow.eachCell((cell, colNumber) => {
-            cell.alignment = {
-                vertical: 'middle',
-                horizontal: (colNumber === 1 || colNumber === 25) ? 'center' : 'left',
-                wrapText: true
-            };
-            cell.font = { size: 10 };
-            cell.border = {
-                top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
-                left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
-                bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
-                right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
-            };
-        });
-
-        if (photoEntry && photoEntry.base64) {
-            const imgW = photoEntry.dims.width || 400;
-            const imgH = photoEntry.dims.height || 300;
-            const rowIdx0 = idx + 1; // 0-based (row 0 = header)
-
-            // Hitung ukuran presisi menjaga aspect ratio di tengah cell Kolom Y
-            const scale = Math.min(maxDrawW / imgW, maxDrawH / imgH);
-            const drawW = Math.max(40, Math.round(imgW * scale));
-            const drawH = Math.max(40, Math.round(imgH * scale));
-
-            const rowHeightPt = Math.max(90, Math.round((drawH + 14) * 0.75));
-            excelRow.height = rowHeightPt;
-            const cellHeightPx = Math.round(rowHeightPt / 0.75);
-
-            const leftPx = Math.max(4, Math.round((cellWidthPx - drawW) / 2));
-            const topPx = Math.max(4, Math.round((cellHeightPx - drawH) / 2));
-
-            const ext = photoEntry.base64.indexOf('image/png') > -1 ? 'png' : 'jpeg';
-            const imgId = wb.addImage({
-                base64: photoEntry.base64,
-                extension: ext
-            });
-
-            ws.addImage(imgId, {
-                tl: {
-                    col: photoColIdx0,
-                    row: rowIdx0,
-                    nativeCol: photoColIdx0,
-                    nativeColOff: leftPx * EMU_PER_PX,
-                    nativeRow: rowIdx0,
-                    nativeRowOff: topPx * EMU_PER_PX
-                },
-                br: {
-                    col: photoColIdx0,
-                    row: rowIdx0,
-                    nativeCol: photoColIdx0,
-                    nativeColOff: (leftPx + drawW) * EMU_PER_PX,
-                    nativeRow: rowIdx0,
-                    nativeRowOff: (topPx + drawH) * EMU_PER_PX
-                },
-                editAs: 'twoCell'
-            });
-        } else {
-            excelRow.height = 24;
-        }
-    });
+    if (activeLayananFilter === 'Semua') {
+        buildJuknisWorksheet(wb, 'IB', fd.filter(r => r.Layanan === 'IB'), photoLookup, period);
+        buildJuknisWorksheet(wb, 'PKB', fd.filter(r => r.Layanan === 'PKB'), photoLookup, period);
+        buildJuknisWorksheet(wb, 'Kelahiran', fd.filter(r => r.Layanan === 'Kelahiran'), photoLookup, period);
+    } else {
+        const targetKey = JUKNIS_TEMPLATES[activeLayananFilter] ? activeLayananFilter : 'IB';
+        buildJuknisWorksheet(wb, targetKey, fd, photoLookup, period);
+    }
 
     const buffer = await wb.xlsx.writeBuffer();
     const blob = new Blob([buffer], {
@@ -2985,12 +3247,12 @@ async function exportToExcel() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'Data_Laporan_SIMPRO_' + activeLayananFilter + '_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+    a.download = 'Laporan_Juknis_SIMPRO_' + activeLayananFilter + '_' + new Date().toISOString().slice(0, 10) + '.xlsx';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast("Laporan Excel beserta foto berhasil diunduh!");
+    showToast("Laporan Excel format Juknis Dinas berhasil diunduh!");
 }
 
 
