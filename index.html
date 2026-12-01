@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>SIMPRO | PUSKESWAN Camplong</title>
-    
+
     <!-- Library CSS, Ikon, Export, Chart, Peta (Leaflet), & Scanner -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -19,120 +19,298 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
-    
+
+    <!-- CSS Terpisah -->
     <style>
-        /* CSS Dasar & Tema AgriTech */
-        :root { --app-bg: #f0fdf4; --primary: #059669; --accent: #0284c7; }
-        body { font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; background-color: var(--app-bg); color: #0f172a; transition: background-color 0.3s; }
-        h1, h2, h3, .font-outfit { font-family: 'Outfit', sans-serif; }
-        
-        /* Background & Animasi */
-        .animated-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -10; background: linear-gradient(-45deg, #e0f2fe, #dcfce7, #f0f9ff, #d1fae5); background-size: 400% 400%; animation: gradientBG 15s ease infinite; }
-        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-        .floating { animation: floating 3s ease-in-out infinite; }
-        @keyframes floating { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+/* CSS Dasar & Tema AgriTech - SIMPRO PUSKESWAN Camplong */
+:root {
+    --app-bg: #f0fdf4;
+    --primary: #059669;
+    --accent: #0284c7;
+}
 
-        /* Komponen Glassmorphism */
-        .glass-panel { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); border: 1px solid rgba(5, 150, 105, 0.2); border-radius: 1.5rem; box-shadow: 0 15px 35px rgba(2, 132, 199, 0.1); transition: all 0.3s; }
-        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); border: 1px solid rgba(5, 150, 105, 0.15); border-radius: 1rem; transition: transform 0.3s, box-shadow 0.3s, background 0.3s; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    overflow-x: hidden;
+    background-color: var(--app-bg);
+    color: #0f172a;
+    transition: background-color 0.3s;
+}
 
-        .text-gradient { background: linear-gradient(135deg, #059669, #0284c7, #0ea5e9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .bg-gradient-primary { background: linear-gradient(135deg, #059669 0%, #0284c7 100%); transition: all 0.3s; }
+h1, h2, h3, .font-outfit {
+    font-family: 'Outfit', sans-serif;
+}
 
-        /* Form Controls */
-        .input-float label { color: #334155; font-size: 0.65rem; font-weight: 800; letter-spacing: 1px; margin-bottom: 6px; display: block; transition: color 0.3s; }
-        .input-float input, .input-float select, .input-float textarea { background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 1rem; padding: 14px; width: 100%; transition: all 0.3s; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05); }
-        .input-standar { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; font-size: 13px; font-weight: 600; color: #0f172a; box-sizing: border-box; transition: all 0.3s; }
-        .input-standar:focus, .input-float input:focus { border-color: #059669; outline: none; box-shadow: 0 0 0 3px rgba(5,150,105,0.15); }
+/* Background & Animasi */
+.animated-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -10;
+    background: linear-gradient(-45deg, #e0f2fe, #dcfce7, #f0f9ff, #d1fae5);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+}
 
-        .welcome-banner { border: 1px solid rgba(255,255,255,0.2); }
-        .welcome-banner label, .welcome-banner p, .welcome-banner h2, .welcome-banner span { color: white !important; }
-        
-        .avatar-opt { border: 3px solid transparent; cursor: pointer; border-radius: 50%; opacity: 0.6; transition: all 0.3s; }
-        .avatar-opt.selected { border-color: #059669; opacity: 1; transform: scale(1.15); box-shadow: 0 0 15px rgba(5,150,105,0.4); }
-        
-        .fade-in { animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
-        .hidden { display: none !important; }
-        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
-        
-        /* Tabel & Form Laporan */
-        .table-scroll { max-height: 550px; overflow-y: auto; overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 0.75rem; background-color: #ffffff; transition: background 0.3s; }
-        .sticky-header th { position: sticky; top: 0; z-index: 10; background-color: #059669; color: white; }
-        .excel-table td, .excel-table th { border: 1px solid #e2e8f0; color: #1e293b; transition: all 0.3s;}
-        .excel-table tr:hover { background-color: #f0fdf4 !important; cursor: pointer; }
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
 
-        .kartu-form { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border-radius: 12px; padding: 16px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); border-left: 4px solid #059669; transition: background 0.3s; }
-        .kartu-form.tema-ib { border-left-color: #10b981; }
-        .kartu-form.tema-pkb { border-left-color: #0ea5e9; }
-        .kartu-form.tema-lahir { border-left-color: #ec4899; }
-        .kartu-form.tema-foto { border-left-color: #f59e0b; }
-        .grup-input { margin-bottom: 12px; }
-        .grup-input label { display: block; font-size: 10px; font-weight: 800; color: #334155; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; transition: color 0.3s; }
-        .grid-2-kolom { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        
-        .htmx-indicator { display: none; text-align: center; margin-top: 15px; color: #059669; font-weight: 900; font-size: 12px; letter-spacing: 1px; }
-        .htmx-request .htmx-indicator { display: block; }
-        .htmx-request .tombol-submit { display: none; }
+.floating {
+    animation: floating 3s ease-in-out infinite;
+}
 
-        /* Mode Gelap (Dark Mode) */
-        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
-        body.dark-mode .animated-bg { background: linear-gradient(-45deg, #0f172a, #064e3b, #0f172a, #0f766e); }
-        body.dark-mode .glass-panel, body.dark-mode .glass-card, body.dark-mode .kartu-form { background: rgba(30, 41, 59, 0.9) !important; border-color: rgba(255, 255, 255, 0.1) !important; }
-        body.dark-mode .bg-white, body.dark-mode .bg-white\/90, body.dark-mode .bg-white\/95 { background-color: rgba(15, 23, 42, 0.95) !important; }
-        body.dark-mode .bg-slate-50, body.dark-mode .bg-slate-100 { background-color: #1e293b !important; }
-        body.dark-mode .text-slate-800, body.dark-mode .text-slate-700 { color: #f8fafc !important; }
-        body.dark-mode .text-slate-600, body.dark-mode .text-slate-500, body.dark-mode .text-slate-400 { color: #94a3b8 !important; }
-        body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background-color: #1e293b !important; color: #f8fafc !important; border-color: #475569 !important; }
-        body.dark-mode .input-float label, body.dark-mode .grup-input label { color: #94a3b8 !important; }
-        body.dark-mode .excel-table td, body.dark-mode .excel-table th { border-color: #334155 !important; color: #f8fafc !important; background-color: #1e293b; }
-        body.dark-mode .excel-table tr:hover { background-color: #334155 !important; }
-        body.dark-mode header, body.dark-mode nav { border-color: #334155 !important; }
-        body.dark-mode .layanan-tab.bg-white { background-color: #1e293b !important; color: #94a3b8 !important; border-color: #334155 !important; }
+@keyframes floating {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
 
-        /* Hemat Baterai (Matikan Animasi) */
-        body.no-anim * { animation: none !important; transition: none !important; }
-        body.no-anim .animated-bg { display: none !important; }
-        body.no-anim .pulse-glow { box-shadow: none !important; }
+/* Komponen Glassmorphism */
+.glass-panel {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(5, 150, 105, 0.2);
+    border-radius: 1.5rem;
+    box-shadow: 0 15px 35px rgba(2, 132, 199, 0.1);
+    transition: all 0.3s;
+}
 
-        #map-container { height: 400px; width: 100%; border-radius: 12px; z-index: 1; }
-        #reader video { border-radius: 12px; object-fit: cover; }
+.glass-card {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(5, 150, 105, 0.15);
+    border-radius: 1rem;
+    transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.text-gradient {
+    background: linear-gradient(135deg, #059669, #0284c7, #0ea5e9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #059669 0%, #0284c7 100%);
+    transition: all 0.3s;
+}
+
+/* Form Controls */
+.input-float label {
+    color: #334155;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    display: block;
+    transition: color 0.3s;
+}
+
+.input-float input, .input-float select, .input-float textarea {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #0f172a;
+    border-radius: 1rem;
+    padding: 14px;
+    width: 100%;
+    transition: all 0.3s;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.input-standar {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+    box-sizing: border-box;
+    transition: all 0.3s;
+}
+
+.input-standar:focus, .input-float input:focus {
+    border-color: #059669;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+}
+
+.welcome-banner {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.welcome-banner label, .welcome-banner p, .welcome-banner h2, .welcome-banner span {
+    color: white !important;
+}
+
+.avatar-opt {
+    border: 3px solid transparent;
+    cursor: pointer;
+    border-radius: 50%;
+    opacity: 0.6;
+    transition: all 0.3s;
+}
+
+.avatar-opt.selected {
+    border-color: #059669;
+    opacity: 1;
+    transform: scale(1.15);
+    box-shadow: 0 0 15px rgba(5, 150, 105, 0.4);
+}
+
+.fade-in {
+    animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.hidden {
+    display: none !important;
+}
+
+.pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Tabel & Form Laporan */
+.table-scroll {
+    max-height: 550px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    background-color: #ffffff;
+    transition: background 0.3s;
+}
+
+.sticky-header th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #059669;
+    color: white;
+}
+
+.excel-table td, .excel-table th {
+    border: 1px solid #e2e8f0;
+    color: #1e293b;
+    transition: all 0.3s;
+}
+
+.excel-table tr:hover {
+    background-color: #f0fdf4 !important;
+    cursor: pointer;
+}
+
+.kartu-form {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    border-left: 4px solid #059669;
+    transition: background 0.3s;
+}
+
+.kartu-form.tema-ib { border-left-color: #10b981; }
+.kartu-form.tema-pkb { border-left-color: #0ea5e9; }
+.kartu-form.tema-lahir { border-left-color: #ec4899; }
+.kartu-form.tema-foto { border-left-color: #f59e0b; }
+
+.grup-input { margin-bottom: 12px; }
+.grup-input label {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: color 0.3s;
+}
+
+.grid-2-kolom {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.submit-indicator {
+    display: none;
+    text-align: center;
+    margin-top: 15px;
+    color: #059669;
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+/* Mode Gelap (Dark Mode) */
+body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+body.dark-mode .animated-bg { background: linear-gradient(-45deg, #0f172a, #064e3b, #0f172a, #0f766e); }
+body.dark-mode .glass-panel, body.dark-mode .glass-card, body.dark-mode .kartu-form { background: rgba(30, 41, 59, 0.9) !important; border-color: rgba(255, 255, 255, 0.1) !important; }
+body.dark-mode .bg-white, body.dark-mode .bg-white\/90, body.dark-mode .bg-white\/95 { background-color: rgba(15, 23, 42, 0.95) !important; }
+body.dark-mode .bg-slate-50, body.dark-mode .bg-slate-100 { background-color: #1e293b !important; }
+body.dark-mode .text-slate-800, body.dark-mode .text-slate-700 { color: #f8fafc !important; }
+body.dark-mode .text-slate-600, body.dark-mode .text-slate-500, body.dark-mode .text-slate-400 { color: #94a3b8 !important; }
+body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background-color: #1e293b !important; color: #f8fafc !important; border-color: #475569 !important; }
+body.dark-mode .input-float label, body.dark-mode .grup-input label { color: #94a3b8 !important; }
+body.dark-mode .excel-table td, body.dark-mode .excel-table th { border-color: #334155 !important; color: #f8fafc !important; background-color: #1e293b; }
+body.dark-mode .excel-table tr:hover { background-color: #334155 !important; }
+body.dark-mode header, body.dark-mode nav { border-color: #334155 !important; }
+body.dark-mode .layanan-tab.bg-white { background-color: #1e293b !important; color: #94a3b8 !important; border-color: #334155 !important; }
+
+/* Hemat Baterai (Matikan Animasi) */
+body.no-anim * { animation: none !important; transition: none !important; }
+body.no-anim .animated-bg { display: none !important; }
+body.no-anim .pulse-glow { box-shadow: none !important; }
+
+#map-container { height: 400px; width: 100%; border-radius: 12px; z-index: 1; }
+#reader video { border-radius: 12px; object-fit: cover; }
+
     </style>
 </head>
 <body>
     <!-- BANNER OFFLINE -->
     <div id="offline-banner" class="fixed top-0 left-0 w-full bg-amber-500 text-white text-center py-1.5 text-[10px] font-black z-[200] tracking-widest hidden shadow-md">
-        <i class="fas fa-database mr-1"></i> MODE SIMULASI LOKAL - AKTIF (Data Sesi Aman Saat Minimize)
+        <i class="fas fa-database mr-1"></i> MODE OFFLINE / SIMULASI LOKAL AKTIF (Data Aman di Memori Perangkat)
     </div>
 
     <div class="animated-bg"></div>
 
-    <!-- =========================================
-         LAYAR LOGIN 
-         ========================================= -->
+    <!-- LAYAR LOGIN -->
     <div id="login-screen" class="fixed inset-0 flex-col items-center justify-center z-[100] px-6 backdrop-blur-md overflow-y-auto py-6 bg-slate-50/50 flex">
         <div class="glass-panel p-8 w-full max-w-md text-center fade-in relative my-auto overflow-hidden">
             <i class="fas fa-cow absolute -right-10 -bottom-10 text-emerald-500 opacity-5" style="font-size: 15rem; z-index: 0;"></i>
-            
+
             <div class="relative w-28 h-28 mx-auto mb-5 rounded-full bg-slate-900 flex items-center justify-center floating shadow-xl overflow-hidden border-2 border-emerald-500/50 z-10">
                 <i class="fas fa-cow text-emerald-400 text-5xl relative z-10"></i>
                 <div class="absolute inset-0 bg-emerald-500/20 blur-xl rounded-full"></div>
             </div>
-            
+
             <h1 class="text-3xl font-black text-gradient mb-1 font-outfit relative z-10">SIMPRO</h1>
             <p class="text-[9px] text-emerald-700 font-black tracking-widest uppercase mb-1 relative z-10">Sistem Informasi Manajemen Produksi dan Reproduksi</p>
             <p class="text-[9px] text-slate-600 font-extrabold uppercase tracking-widest mb-2 relative z-10">DINAS PETERNAKAN KABUPATEN KUPANG</p>
             <div class="inline-block bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full mb-5 shadow-sm relative z-10">
                 <p class="text-[9px] text-emerald-800 font-bold uppercase tracking-widest">PUSKESWAN CAMPLONG</p>
             </div>
-            
+
             <form onsubmit="handleLogin(event)" class="space-y-4 text-left relative z-10">
                 <div class="input-float">
                     <label>ID PETUGAS / USERNAME</label>
                     <div class="relative">
                         <span class="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-600 z-10"><i class="fas fa-user-astronaut"></i></span>
-                        <input type="text" id="login-username" style="padding-left: 45px;" placeholder="Contoh: Arnol28" required>
+                        <input type="text" id="login-username" style="padding-left: 45px;" placeholder="Masukkan username Anda" required>
                     </div>
                 </div>
                 <div class="input-float">
@@ -146,7 +324,7 @@
                 <button type="submit" id="btn-login" class="w-full bg-gradient-primary text-white font-black py-4 rounded-xl mt-3 font-outfit shadow-lg shadow-emerald-500/30 tracking-widest text-xs transition active:scale-95">
                     MASUK SISTEM <i class="fas fa-arrow-right ml-2 text-xs"></i>
                 </button>
-                
+
                 <div class="flex justify-between items-center w-full pt-2 text-[11px] font-black tracking-widest uppercase relative z-10">
                     <button type="button" onclick="showRegister()" class="text-emerald-600 hover:text-emerald-800 transition py-2"><i class="fas fa-user-plus mr-1"></i> Buat Akun Baru</button>
                     <button type="button" onclick="showForgotPassword()" class="text-slate-500 hover:text-emerald-700 transition py-2"><i class="fas fa-key mr-1"></i> Lupa Sandi?</button>
@@ -161,9 +339,7 @@
         </div>
     </div>
 
-    <!-- =========================================
-         MODAL LUPA SANDI
-         ========================================= -->
+    <!-- MODAL LUPA SANDI -->
     <div id="forgot-modal" class="fixed inset-0 flex-col items-center justify-center z-[110] px-6 hidden backdrop-blur-md bg-slate-900/60">
         <div class="glass-panel p-6 w-full max-w-sm text-center fade-in relative">
             <button type="button" onclick="closeForgotPassword()" class="absolute top-4 right-4 text-slate-400 hover:text-rose-500"><i class="fas fa-times text-xl"></i></button>
@@ -182,9 +358,7 @@
         </div>
     </div>
 
-    <!-- =========================================
-         REGISTER SCREEN
-         ========================================= -->
+    <!-- REGISTER SCREEN -->
     <div id="register-screen" class="fixed inset-0 flex-col items-center justify-center z-[100] px-6 hidden backdrop-blur-md overflow-y-auto py-6 bg-slate-50/50">
         <div class="glass-panel p-6 w-full max-w-md text-center fade-in my-auto mt-10">
             <h2 class="text-2xl font-black text-slate-800 mb-4 text-gradient font-outfit"><i class="fas fa-user-plus mr-2"></i>Registrasi Akun</h2>
@@ -303,14 +477,13 @@
 
     <!-- MAIN APP CONTAINER -->
     <div id="main-app" class="hidden relative h-screen w-full">
-        <!-- HEADER -->
         <header class="fixed top-0 left-0 w-full z-[80] px-5 py-4 flex justify-between items-center bg-white/90 backdrop-blur-xl border-b border-emerald-100 shadow-sm pointer-events-auto transition-colors duration-300">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full bg-slate-900 flex items-center justify-center text-emerald-400 shadow-sm"><i class="fas fa-cow text-sm"></i></div>
                 <div><h1 class="text-sm font-black leading-none text-slate-800 tracking-widest font-outfit">SIMPRO</h1><p class="text-[8px] text-emerald-600 font-bold uppercase tracking-widest mt-1">Puskeswan Camplong</p></div>
             </div>
             <div class="flex items-center gap-3">
-                <button type="button" onclick="syncPendingData()" class="relative text-emerald-600 bg-emerald-50 w-9 h-9 rounded-full flex items-center justify-center transition hover:bg-emerald-100 shadow-sm active:scale-90">
+                <button type="button" id="btn-sync-header" onclick="syncPendingData(event)" class="relative text-emerald-600 bg-emerald-50 w-9 h-9 rounded-full flex items-center justify-center transition hover:bg-emerald-100 shadow-sm active:scale-90" title="Sinkronisasi Data">
                     <i class="fas fa-sync-alt text-sm"></i>
                     <span id="sync-badge" class="absolute -top-1 -right-1 bg-amber-500 text-white text-[8px] font-black w-3.5 h-3.5 flex items-center justify-center rounded-full shadow-md border border-white hidden">0</span>
                 </button>
@@ -330,19 +503,13 @@
         <main class="pt-[90px] pb-[120px] px-5 min-h-screen relative z-10">
             <!-- DASHBOARD -->
             <section id="view-dashboard" class="view-section fade-in pb-4">
-                
-                <!-- BANNER DASHBOARD SLIDER (WIDESCREEN) -->
                 <div class="welcome-banner p-6 mb-6 rounded-3xl shadow-xl relative overflow-hidden group min-h-[220px] flex flex-col justify-end pt-16 border border-emerald-500/20">
-                    
                     <div id="banner-slider" class="absolute inset-0 w-full h-full z-0">
                         <div class="absolute inset-0 bg-gradient-to-br from-emerald-600 to-sky-600"></div>
                         <i class="fas fa-cow absolute -right-6 -bottom-6 text-white opacity-20" style="font-size: 10rem;"></i>
                     </div>
-
                     <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent z-0 pointer-events-none"></div>
-
                     <button type="button" id="btn-delete-banner" onclick="clearBanners()" class="hidden absolute top-4 right-4 bg-rose-500/80 text-white rounded-full w-8 h-8 z-20 hover:bg-rose-600 transition backdrop-blur-sm"><i class="fas fa-trash text-xs"></i></button>
-
                     <div class="relative z-10">
                         <p class="text-[10px] font-bold tracking-widest uppercase mb-1 drop-shadow-md text-emerald-50">Akses Diberikan,</p>
                         <h2 class="text-2xl font-black mb-1 font-outfit drop-shadow-md text-white" id="dash-name"></h2>
@@ -352,13 +519,11 @@
                     </div>
                 </div>
 
-                <!-- ALERTS / PENGINGAT -->
                 <div id="pengingat-container" class="mb-6 hidden">
                     <h3 class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-3"><i class="fas fa-bell text-amber-500 mr-2"></i>Tugas Lanjutan Anda</h3>
                     <div id="pengingat-list" class="space-y-3"></div>
                 </div>
 
-                <!-- KARTU STATISTIK -->
                 <div class="grid grid-cols-2 gap-3 mb-6">
                     <div class="glass-card p-4 text-center border-t-4 border-sky-500 cursor-pointer shadow-sm relative overflow-hidden" onclick="switchView('data'); setLayananFilter('IB');">
                         <i class="fas fa-syringe absolute -right-2 -bottom-2 text-sky-500 opacity-10" style="font-size: 3.5rem;"></i>
@@ -392,8 +557,8 @@
             <section id="view-lapor" class="view-section hidden fade-in pb-4">
                 <div class="glass-panel p-6 mb-8 shadow-md">
                     <h2 class="text-2xl font-black mb-4 text-gradient font-outfit">Input Pelaporan</h2>
-                    
-                    <form id="form-laporan-utama" onsubmit="prepareHtmxData(event)">
+
+                    <form id="form-laporan-utama" onsubmit="submitLaporanForm(event)">
                         <input type="hidden" name="action" value="submitReport">
                         <input type="hidden" name="ID_Sistem" id="htmx-id-sistem">
                         <input type="hidden" name="Waktu" id="htmx-waktu">
@@ -534,15 +699,18 @@
                         <button type="submit" class="tombol-submit w-full bg-gradient-primary text-white font-black py-4 rounded-xl text-sm tracking-widest shadow-lg font-outfit pulse-glow transition active:scale-95">
                             <i class="fas fa-cloud-arrow-up mr-2"></i> UNGGAH KE SERVER GOOGLE
                         </button>
-                        <div id="loading-laporan" class="htmx-indicator"><i class="fas fa-spinner fa-spin mr-2"></i> MENYIMPAN KE DATABASE SERVER...</div>
+                        <div id="loading-laporan" class="submit-indicator"><i class="fas fa-spinner fa-spin mr-2"></i> MENYIMPAN KE DATABASE SERVER...</div>
                     </form>
                 </div>
             </section>
 
-            <!-- DATA / FILTER (DIKEMBALIKAN UTUH & RAPI 100%) -->
+            <!-- DATA / FILTER -->
             <section id="view-data" class="view-section hidden fade-in pb-4">
-                <div class="flex justify-between items-end mb-4">
-                    <div><h2 class="text-3xl font-black text-gradient font-outfit">Sistem Data</h2></div>
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-3xl font-black text-gradient font-outfit">Sistem Data</h2>
+                    <button type="button" onclick="refreshActiveViewData()" class="bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-[10px] font-black px-3 py-2 rounded-full shadow-sm transition active:scale-95">
+                        <i class="fas fa-rotate-right mr-1"></i> Refresh Data
+                    </button>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3 mb-6">
@@ -560,28 +728,27 @@
                     </button>
                 </div>
 
-                <!-- FILTER DATA LENGKAP -->
                 <div class="glass-card p-4 mb-4 border-t-4 border-emerald-500 shadow-sm">
                     <div class="flex justify-between items-center mb-3">
                         <label class="text-[10px] font-black text-slate-700 uppercase tracking-widest"><i class="fas fa-filter mr-2"></i>Pencarian & Filter</label>
                         <button type="button" onclick="resetFilters()" class="text-[9px] bg-red-100 text-red-600 px-3 py-1 rounded-full border border-red-200 font-bold hover:bg-red-200 transition"><i class="fas fa-times-circle mr-1"></i> Reset</button>
                     </div>
-                    
+
                     <div class="mb-3">
                         <div class="relative">
                             <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 z-10"><i class="fas fa-search"></i></span>
-                            <input type="text" id="filter-search" class="input-standar pl-10" placeholder="Ketik ID Hewan, Peternak, atau Eartag..." onkeyup="renderDataList()">
+                            <input type="text" id="filter-search" class="input-standar pl-10" placeholder="Ketik ID Hewan, Peternak, atau Eartag..." onkeyup="renderDataList(false)">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3 mb-3">
                         <div class="input-float">
                             <label>TGL SPESIFIK</label>
-                            <input type="date" id="filter-tanggal" class="text-xs" onchange="renderDataList()">
+                            <input type="date" id="filter-tanggal" class="text-xs" onchange="renderDataList(false)">
                         </div>
                         <div class="input-float">
                             <label>BULAN</label>
-                            <select id="filter-bulan" class="text-xs" onchange="renderDataList()">
+                            <select id="filter-bulan" class="text-xs" onchange="renderDataList(false)">
                                 <option value="Semua">Semua Bulan</option>
                                 <option value="01">Januari</option>
                                 <option value="02">Februari</option>
@@ -598,14 +765,12 @@
                             </select>
                         </div>
                     </div>
-                    
+
                     <div class="grid grid-cols-3 gap-3 mb-3">
                         <div class="input-float col-span-1">
                             <label>TAHUN</label>
-                            <select id="filter-tahun" class="text-xs" onchange="renderDataList()">
+                            <select id="filter-tahun" class="text-xs" onchange="renderDataList(false)">
                                 <option value="Semua">Semua</option>
-                                <option value="2026">2026</option>
-                                <option value="2025">2025</option>
                             </select>
                         </div>
                         <div class="input-float col-span-2">
@@ -619,7 +784,7 @@
                     <div class="grid grid-cols-1 gap-3">
                         <div class="input-float">
                             <label>DESA / KELURAHAN</label>
-                            <select id="filter-desa" class="text-xs" onchange="renderDataList()">
+                            <select id="filter-desa" class="text-xs" onchange="renderDataList(false)">
                                 <option value="Semua">Semua Desa</option>
                             </select>
                         </div>
@@ -639,14 +804,14 @@
                 </div>
             </section>
 
-            <!-- PROFIL AKUN (Dengan Fitur Upload Foto Banner Admin) -->
+            <!-- PROFIL AKUN -->
             <section id="view-profile" class="view-section hidden fade-in pb-4">
                 <div class="glass-panel p-6 relative shadow-md border-t-4 border-blue-500 bg-white/95">
                     <div class="flex justify-between items-center mb-6 relative z-20">
                         <h2 class="text-2xl font-black text-gradient font-outfit">Profil Akun</h2>
                         <button type="button" onclick="toggleEditProfile()" id="btn-edit-toggle" class="bg-blue-100 text-blue-600 p-2.5 rounded-full w-10 h-10 flex items-center justify-center shadow-md transition-all hover:bg-blue-200 active:scale-95"><i class="fas fa-pencil-alt text-sm"></i></button>
                     </div>
-                    
+
                     <form id="form-edit-profile" onsubmit="saveProfileChanges(event)" class="relative z-10">
                         <div class="text-center mb-6">
                             <div class="relative w-24 h-24 mx-auto mb-3">
@@ -668,10 +833,10 @@
                     </form>
 
                     <div class="mt-6 border-t border-emerald-100 pt-4 relative z-10"><button type="button" onclick="showIdCard()" class="w-full bg-slate-800 text-white font-black py-4 rounded-xl text-[11px] tracking-widest shadow-md mb-2 font-outfit active:scale-95 transition flex items-center justify-center"><i class="fas fa-id-badge mr-2 text-emerald-400 text-lg"></i> TAMPILKAN ID CARD VIRTUAL</button></div>
-                    
+
                     <div id="admin-tools" class="hidden mt-2 pt-2 border-t border-emerald-100 relative z-10 space-y-2">
                         <button type="button" onclick="switchView('users')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold px-4 py-4 rounded-xl tracking-widest font-outfit shadow-md transition active:scale-95"><i class="fas fa-users-gear mr-2"></i> KELOLA PENGGUNA (ADMIN)</button>
-                        
+
                         <div class="grid grid-cols-1 gap-2 mt-2">
                             <button type="button" onclick="document.getElementById('upload-banner-file').click()" class="w-full bg-sky-600 hover:bg-sky-700 text-white text-[9px] font-bold px-3 py-3 rounded-xl tracking-widest shadow-md transition active:scale-95">
                                 <i class="fas fa-images mr-1"></i> UPLOAD FOTO BANNER DASHBOARD
@@ -695,7 +860,7 @@
                 <div class="flex justify-between items-center mb-6"><h2 class="text-2xl font-black text-gradient font-outfit"><i class="fas fa-envelope-open-text mr-2 text-rose-500"></i>Pesan Bantuan</h2><button type="button" onclick="switchView('dashboard')" class="bg-white hover:bg-slate-50 text-slate-700 text-[9px] font-bold px-4 py-2 rounded-full border border-emerald-200 shadow-sm transition">KEMBALI</button></div>
                 <div class="glass-panel p-5 shadow-md border-t-4 border-rose-500 bg-white/95 relative z-10"><div id="inbox-container" class="space-y-4"></div></div>
             </section>
-            
+
             <section id="view-users" class="view-section hidden fade-in pb-4">
                 <div class="flex justify-between items-center mb-6"><h2 class="text-2xl font-black text-gradient font-outfit"><i class="fas fa-user-shield mr-2 text-indigo-500"></i>Kelola Pengguna</h2><button type="button" onclick="switchView('profile')" class="bg-white hover:bg-slate-50 text-slate-700 text-[9px] font-bold px-4 py-2 rounded-full border border-emerald-200 shadow-sm transition">KEMBALI</button></div>
                 <div class="glass-panel p-5 border-l-4 border-indigo-500 shadow-md bg-white/95 relative z-10"><div id="users-container" class="space-y-3"></div></div>
@@ -731,1510 +896,2065 @@
         <i id="toast-icon" class="fas fa-check-circle text-emerald-500 mr-3 text-xl"></i> <span id="toast-msg">Notifikasi</span>
     </div>
 
-    <!-- SCRIPT JAVASCRIPT MASTER FINAL -->
     <script>
-    // --- GANTI URL DI BAWAH INI DENGAN URL GOOGLE SCRIPT ANDA ---
-    const GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbzZ-qE1gBAiFqK6-iXk0GfTY4VKiHU2YLuRcy3dFBH5X3lDGeMwlPZ6ic6YcguVmrCe/exec";
-    const IS_OFFLINE = GOOGLE_SHEETS_URL.includes("ISI_DENGAN_URL");
+// =========================================================================
+// BAGIAN 1: KONFIGURASI & MASTER WILAYAH
+// =========================================================================
+// =========================================================================
+// KONFIGURASI TERPUSAT & MASTER DATA WILAYAH / SPESIES - SIMPRO
+// =========================================================================
 
-    if (IS_OFFLINE) { 
-        document.getElementById('offline-banner').classList.remove('hidden'); 
-    }
+// Ubah 1 baris URL ini apabila melakukan Deployment Web App baru di Apps Script
+const GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbzZ-qE1gBAiFqK6-iXk0GfTY4VKiHU2YLuRcy3dFBH5X3lDGeMwlPZ6ic6YcguVmrCe/exec";
+const IS_OFFLINE = GOOGLE_SHEETS_URL.includes("ISI_DENGAN_URL");
 
-    let reports = []; 
-    let usersList = []; 
-    let inboxList = []; 
-    let bannerImages = []; 
-    let currentUser = null; 
-    let activeLayananFilter = 'Semua'; 
-    let isEditingProfile = false; 
-    let layananChartObj = null; 
-    let bannerInterval = null; 
-    let currentBannerIndex = 0; 
-    let html5QrcodeScanner = null; 
-    let map = null;
+// Batas karakter aman agar Base64 foto tidak melampaui limit 50.000 karakter sel Google Sheets
+const MAX_SHEET_IMAGE_CHARS = 45000;
+const DATA_PAGE_SIZE = 25;
 
-    function createPayload(obj) { 
-        const p = new URLSearchParams(); 
-        for(const key in obj) { 
-            p.append(key, obj[key] || ''); 
-        } 
-        return p; 
-    }
+const dataWilayahKupang = {
+    "Amabi Oefeto": ["Fatukanutu", "Kairane", "Makatak", "Niunbaun", "Oeniko", "Oenuntono", "Raknamo"],
+    "Amabi Oefeto Timur": ["Enolanan", "Muke", "Nunmafo", "Oemasi", "Oemolo", "Oenunut", "Pathau", "Sekik"],
+    "Amarasi": ["Buraen", "Nonbes", "Apren", "Kotabes", "Oenoni", "Oenoni II", "Oesena", "Ponain", "Tesbatan", "Tesbatan II"],
+    "Amarasi Barat": ["Baun", "Teunbaun", "Erbaun", "Merbaun", "Nekbaun", "Niukbaun", "Ruak", "Soba", "Tunbaun"],
+    "Amarasi Selatan": ["Bismarak", "Nekmese", "Retraen", "Sahraen", "Sonraen"],
+    "Amarasi Timur": ["Pakubaun", "Batu", "Oebesi", "Rabeka"],
+    "Amfoang Barat Daya": ["Manubelon", "Bioba Baru", "Letkole", "Nefoneut"],
+    "Amfoang Barat Laut": ["Oelfatu", "Binafun", "Faumes", "Honia", "Oea", "Saukobe", "Timau"],
+    "Amfoang Selatan": ["Lelogama", "Binafun", "Fatumonas", "Fatusuki", "Oelbanu", "Oh Aem", "Oh Aem II"],
+    "Amfoang Tengah": ["Binafun", "Bitobe", "Bonmuti", "Fatumonas", "Mutis", "Oelfatu"],
+    "Amfoang Timur": ["Kifu", "Netemnanu", "Netemnanu Selatan", "Netemnanu Utara", "Nunuanah"],
+    "Amfoang Utara": ["Naikliu", "Afoan", "Bakuin", "Fatunaus", "Kolabe", "Lilin"],
+    "Fatuleu": ["Camplong I", "Camplong II", "Ekateta", "Kuangbaun", "Naunu", "Oebola", "Oebola Dalam", "Sillu", "Tolnaku", "Kiuoni"],
+    "Fatuleu Barat": ["Kalali", "Naitae", "Nuataus", "Poto", "Tuakau"],
+    "Fatuleu Tengah": ["Nonbaun", "Nunsaen", "Oelbiteno", "Passi"],
+    "Kupang Barat": ["Batakte", "Oenesu", "Bolok", "Kuanheun", "Manulai I", "Nitneo", "Oematnunu", "Oenaek", "Sumlili", "Tablolong", "Tesabela", "Lifuleo"],
+    "Kupang Tengah": ["Tarus", "Mata Air", "Noelmina", "Oebelo", "Oelnasi", "Oelpuah", "Penfui Timur", "Tanah Merah"],
+    "Kupang Timur": ["Babau", "Merdeka", "Naibonat", "Oesao", "Tuatuka", "Manusak", "Nunkurus", "Oefafi", "Pukdale", "Tanah Putih", "Tuapukan"],
+    "Nekamese": ["Bismarak", "Bone", "Oemasi", "Oenoni", "Oepaha", "Oesena", "Taloitan", "Tasikona", "Tunfeu", "Usapi Sonbai"],
+    "Semau": ["Batuinan", "Bokonusan", "Hansisi", "Huitoko", "Letbaun", "Otan", "Uiasa", "Uitao"],
+    "Semau Selatan": ["Akle", "Naikliu", "Onansila", "Uitiuhana", "Uitiuna", "Umalulu"],
+    "Sulamu": ["Sulamu", "Bipolo", "Oeteta", "Pantulan", "Pariti", "Pitay"],
+    "Takari": ["Takari", "Benu", "Fatukona", "Hueknutu", "Kauniki", "N Noelmina", "Oelnasi", "Tanini"],
+    "Taebenu": ["Baumata", "Baumata Barat", "Baumata Timur", "Baumata Utara", "Bokong", "Kuaklalo", "Oeletsala"]
+};
 
-    // --- KONTROL SUARA J.A.R.V.I.S ---
-    function playJarvisVoice(text) {
-        if (!('speechSynthesis' in window)) return;
-        let s = JSON.parse(localStorage.getItem('simpro_settings') || '{"batterySaver":false}');
-        if(s.batterySaver) return; 
-        
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'id-ID'; 
-        utterance.pitch = 0.5; 
-        utterance.rate = 1.0; 
-        
-        let voices = window.speechSynthesis.getVoices();
-        let aiVoice = voices.find(v => v.lang === 'id-ID' && v.name.includes('Male')) || voices.find(v => v.lang === 'id-ID') || voices.find(v => v.name.includes('Google UK English Male'));
-        if (aiVoice) utterance.voice = aiVoice;
-        window.speechSynthesis.speak(utterance);
-    }
-    
-    if ('speechSynthesis' in window) { 
-        window.speechSynthesis.onvoiceschanged = function() { 
-            window.speechSynthesis.getVoices(); 
-        }; 
-    }
+const listSapi = ['Sapi Bali', 'Sapi Brahman', 'Sapi PO', 'Sapi Simental', 'Sapi Limousin', 'Sapi Angus', 'Sapi FH', 'Lainnya'];
+const listBabi = ['Babi Landrace', 'Babi Duroc', 'Babi Yorkshire', 'Babi VDL', 'Babi Lokal', 'Lainnya'];
+const avatarSeeds = ['Felix', 'Aneka', 'Scooter', 'Mimi', 'Bella'];
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition; 
-    let isListening = false;
-    
-    if (SpeechRecognition) {
-        recognition = new SpeechRecognition(); 
-        recognition.lang = 'id-ID'; 
-        recognition.interimResults = false; 
-        recognition.maxAlternatives = 1;
-        
-        recognition.onstart = function() { 
-            isListening = true; 
-            document.getElementById('mic-btn').classList.add('animate-pulse', 'bg-rose-500'); 
-            document.getElementById('mic-btn').classList.remove('bg-emerald-600'); 
-            showToast("J.A.R.V.I.S Mendengarkan..."); 
-        };
-        recognition.onresult = function(event) { 
-            const command = event.results[0][0].transcript.toLowerCase(); 
-            showToast('Perintah: "' + command + '"'); 
-            processVoiceCommand(command); 
-        };
-        recognition.onspeechend = function() { 
-            recognition.stop(); 
-        };
-        recognition.onend = function() { 
-            isListening = false; 
-            document.getElementById('mic-btn').classList.remove('animate-pulse', 'bg-rose-500'); 
-            document.getElementById('mic-btn').classList.add('bg-emerald-600'); 
-        };
-        recognition.onerror = function(event) { 
-            showToast("Gagal mendengar suara.", true); 
-        };
-    }
-    
-    function toggleVoiceCommand() { 
-        if (!SpeechRecognition) { 
-            showToast("Browser tidak mendukung fitur suara.", true); 
-            return; 
-        } 
-        if (isListening) { 
-            recognition.stop(); 
-        } else { 
-            recognition.start(); 
-        } 
-    }
-    
-    function processVoiceCommand(cmd) {
-        if(cmd.includes('peta') || cmd.includes('sebaran') || cmd.includes('map')) { 
-            switchView('dashboard'); 
-            setTimeout(openMapModal, 500); 
-        } 
-        else if (cmd.includes('lapor') || cmd.includes('tambah')) { switchView('lapor'); } 
-        else if (cmd.includes('data') || cmd.includes('tabel')) { switchView('data'); } 
-        else if (cmd.includes('profil') || cmd.includes('akun')) { switchView('profile'); } 
-        else if (cmd.includes('id card') || cmd.includes('kartu') || cmd.includes('identitas')) { 
-            switchView('profile'); 
-            setTimeout(showIdCard, 500); 
-        } 
-        else if (cmd.includes('pengguna') || cmd.includes('user') || cmd.includes('admin')) { 
-            if(currentUser && currentUser.role === 'admin') switchView('users'); 
-            else showToast("Akses ditolak.", true); 
-        } 
-        else if (cmd.includes('pesan') || cmd.includes('inbox') || cmd.includes('amplop')) { 
-            if(currentUser && currentUser.role === 'admin') switchView('inbox'); 
-            else showToast("Akses ditolak.", true); 
-        } 
-        else if (cmd.includes('keluar') || cmd.includes('logout')) { handleLogout(); } 
-        else { showToast("Perintah tidak dimengerti.", true); }
-    }
 
-    // --- MANAJEMEN MODAL & HALAMAN ---
-    function showRegister() { 
-        document.getElementById('login-screen').classList.add('hidden'); 
-        document.getElementById('login-screen').classList.remove('flex'); 
-        document.getElementById('register-screen').classList.remove('hidden'); 
-        document.getElementById('register-screen').classList.add('flex'); 
-    }
-    function hideRegister() { 
-        document.getElementById('register-screen').classList.add('hidden'); 
-        document.getElementById('register-screen').classList.remove('flex'); 
-        document.getElementById('login-screen').classList.remove('hidden'); 
-        document.getElementById('login-screen').classList.add('flex'); 
-    }
-    function showForgotPassword() { 
-        document.getElementById('forgot-modal').classList.remove('hidden'); 
-        document.getElementById('forgot-modal').classList.add('flex'); 
-        document.getElementById('forgot-identifier').value = ""; 
-        document.getElementById('forgot-message').value = ""; 
-    }
-    function closeForgotPassword() { 
-        document.getElementById('forgot-modal').classList.add('hidden'); 
-        document.getElementById('forgot-modal').classList.remove('flex'); 
-    }
+// =========================================================================
+// BAGIAN 2: STATE, MEMORY CACHE, & LOCAL DB
+// =========================================================================
+// =========================================================================
+// STATE APLIKASI, CLIENT MEMORY CACHE & PENYIMPANAN LOKAL - SIMPRO
+// =========================================================================
 
-    function showIdCard() { 
-        if(!currentUser) return; 
-        document.getElementById('idcard-name').innerText = currentUser.name; 
-        document.getElementById('idcard-username').innerText = "@" + currentUser.username; 
-        document.getElementById('idcard-role').innerText = currentUser.role === 'admin' ? 'ADMINISTRATOR' : 'PETUGAS LAPANGAN'; 
-        let srcUrl = currentUser.avatar && currentUser.avatar.length > 20 ? currentUser.avatar : `https://api.dicebear.com/7.x/avataaars/svg?seed=${currentUser.avatar || 'Felix'}`; 
-        document.getElementById('idcard-avatar').src = srcUrl; 
-        document.getElementById('idcard-modal').classList.remove('hidden'); 
-        document.getElementById('idcard-modal').classList.add('flex'); 
-    }
-    function closeIdCard() { 
-        document.getElementById('idcard-modal').classList.add('hidden'); 
-        document.getElementById('idcard-modal').classList.remove('flex'); 
-    }
-    
-    function showSettingsModal() { 
-        document.getElementById('settings-modal').classList.remove('hidden'); 
-        document.getElementById('settings-modal').classList.add('flex'); 
-    }
-    function closeSettingsModal() { 
-        document.getElementById('settings-modal').classList.add('hidden'); 
-        document.getElementById('settings-modal').classList.remove('flex'); 
-    }
-    
-    function openScannerModal() { 
-        document.getElementById('scanner-modal').classList.remove('hidden'); 
-        document.getElementById('scanner-modal').classList.add('flex'); 
-        html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: {width: 250, height: 250} }, false); 
-        html5QrcodeScanner.render(onScanSuccess, onScanFailure); 
-    }
-    function closeScannerModal() { 
-        document.getElementById('scanner-modal').classList.add('hidden'); 
-        document.getElementById('scanner-modal').classList.remove('flex'); 
-        if(html5QrcodeScanner) { 
-            html5QrcodeScanner.clear(); 
-            html5QrcodeScanner = null; 
-        } 
-    }
-    
-    function openMapModal() { 
-        document.getElementById('peta-modal').classList.remove('hidden'); 
-        document.getElementById('peta-modal').classList.add('flex'); 
-        setTimeout(() => { 
-            if(!map) { 
-                map = L.map('map-container').setView([-10.1706, 123.5828], 10); 
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map); 
-            } 
-            map.invalidateSize(); 
-            plotMarkers(); 
-        }, 300); 
-    }
-    function closeMapModal() { 
-        document.getElementById('peta-modal').classList.add('hidden'); 
-        document.getElementById('peta-modal').classList.remove('flex'); 
-    }
-    function closeDetailModal() { 
-        document.getElementById('detail-modal').classList.add('hidden'); 
-        document.getElementById('detail-modal').classList.remove('flex'); 
-    }
+let reports = [];
+let usersList = [];
+let inboxList = [];
+let bannerImages = [];
+let currentUser = null;
+let authToken = '';
+let activeLayananFilter = 'Semua';
+let isEditingProfile = false;
+let layananChartObj = null;
+let bannerInterval = null;
+let currentBannerIndex = 0;
+let html5QrcodeScanner = null;
+let map = null;
 
-    // --- PENGATURAN TEMA ---
-    function initSettings() { 
-        let saved = localStorage.getItem('simpro_settings'); 
-        if (saved) { 
-            let s = JSON.parse(saved); 
-            document.getElementById('toggle-dark').checked = s.darkMode; 
-            document.getElementById('toggle-anim').checked = s.batterySaver; 
-        } 
-        executeSettings(); 
-    }
-    function applySettings() { 
-        let s = { 
-            darkMode: document.getElementById('toggle-dark').checked, 
-            batterySaver: document.getElementById('toggle-anim').checked 
-        }; 
-        localStorage.setItem('simpro_settings', JSON.stringify(s)); 
-        executeSettings(); 
-        showToast("Pengaturan diterapkan."); 
-        if(layananChartObj) renderChart(); 
-    }
-    function executeSettings() { 
-        let s = JSON.parse(localStorage.getItem('simpro_settings') || '{"darkMode":false,"batterySaver":false}'); 
-        if (s.darkMode) {
-            document.body.classList.add('dark-mode'); 
-        } else {
-            document.body.classList.remove('dark-mode'); 
+// Cache memori per menu agar perpindahan tab instan (0 detik tanpa fetch berulang)
+const viewCache = {
+    cloudLoaded: false,
+    lastFetchedAt: 0,
+    dataQueryKey: '',
+    dataItems: [],
+    dataTotal: 0,
+    dataOffset: 0
+};
+
+function escapeHtml(str) {
+    return String(str === undefined || str === null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function loadOfflineDB() {
+    const db = localStorage.getItem('simpro_db');
+    if (db) {
+        try {
+            const parsed = JSON.parse(db);
+            reports = parsed.reports || [];
+            usersList = parsed.usersList || [];
+            inboxList = parsed.inboxList || [];
+            bannerImages = parsed.bannerImages || [];
+        } catch (e) {
+            reports = [];
+            usersList = [];
+            inboxList = [];
+            bannerImages = [];
         }
-        if (s.batterySaver) {
-            document.body.classList.add('no-anim'); 
-        } else {
-            document.body.classList.remove('no-anim'); 
-        }
+    } else {
+        reports = [];
+        usersList = [];
+        inboxList = [];
+        bannerImages = [];
     }
+}
 
-    // --- DATA WILAYAH KUPANG ---
-    const dataWilayahKupang = {
-        "Amabi Oefeto": ["Fatukanutu", "Kairane", "Makatak", "Niunbaun", "Oeniko", "Oenuntono", "Raknamo"],
-        "Amabi Oefeto Timur": ["Enolanan", "Muke", "Nunmafo", "Oemasi", "Oemolo", "Oenunut", "Pathau", "Sekik"],
-        "Amarasi": ["Buraen", "Nonbes", "Apren", "Kotabes", "Oenoni", "Oenoni II", "Oesena", "Ponain", "Tesbatan", "Tesbatan II"],
-        "Amarasi Barat": ["Baun", "Teunbaun", "Erbaun", "Merbaun", "Nekbaun", "Niukbaun", "Ruak", "Soba", "Tunbaun"],
-        "Amarasi Selatan": ["Bismarak", "Nekmese", "Retraen", "Sahraen", "Sonraen"],
-        "Amarasi Timur": ["Pakubaun", "Batu", "Oebesi", "Rabeka"],
-        "Amfoang Barat Daya": ["Manubelon", "Bioba Baru", "Letkole", "Nefoneut"],
-        "Amfoang Barat Laut": ["Oelfatu", "Binafun", "Faumes", "Honia", "Oea", "Saukobe", "Timau"],
-        "Amfoang Selatan": ["Lelogama", "Binafun", "Fatumonas", "Fatusuki", "Oelbanu", "Oh Aem", "Oh Aem II"],
-        "Amfoang Tengah": ["Binafun", "Bitobe", "Bonmuti", "Fatumonas", "Mutis", "Oelfatu"],
-        "Amfoang Timur": ["Kifu", "Netemnanu", "Netemnanu Selatan", "Netemnanu Utara", "Nunuanah"],
-        "Amfoang Utara": ["Naikliu", "Afoan", "Bakuin", "Fatunaus", "Kolabe", "Lilin"],
-        "Fatuleu": ["Camplong I", "Camplong II", "Ekateta", "Kuangbaun", "Naunu", "Oebola", "Oebola Dalam", "Sillu", "Tolnaku", "Kiuoni"],
-        "Fatuleu Barat": ["Kalali", "Naitae", "Nuataus", "Poto", "Tuakau"],
-        "Fatuleu Tengah": ["Nonbaun", "Nunsaen", "Oelbiteno", "Passi"],
-        "Kupang Barat": ["Batakte", "Oenesu", "Bolok", "Kuanheun", "Manulai I", "Nitneo", "Oematnunu", "Oenaek", "Sumlili", "Tablolong", "Tesabela", "Lifuleo"],
-        "Kupang Tengah": ["Tarus", "Mata Air", "Noelmina", "Oebelo", "Oelnasi", "Oelpuah", "Penfui Timur", "Tanah Merah"],
-        "Kupang Timur": ["Babau", "Merdeka", "Naibonat", "Oesao", "Tuatuka", "Manusak", "Nunkurus", "Oefafi", "Pukdale", "Tanah Putih", "Tuapukan"],
-        "Nekamese": ["Bismarak", "Bone", "Oemasi", "Oenoni", "Oepaha", "Oesena", "Taloitan", "Tasikona", "Tunfeu", "Usapi Sonbai"],
-        "Semau": ["Batuinan", "Bokonusan", "Hansisi", "Huitoko", "Letbaun", "Otan", "Uiasa", "Uitao"],
-        "Semau Selatan": ["Akle", "Naikliu", "Onansila", "Uitiuhana", "Uitiuna", "Umalulu"],
-        "Sulamu": ["Sulamu", "Bipolo", "Oeteta", "Pantulan", "Pariti", "Pitay"],
-        "Takari": ["Takari", "Benu", "Fatukona", "Hueknutu", "Kauniki", "N Noelmina", "Oelnasi", "Tanini"],
-        "Taebenu": ["Baumata", "Baumata Barat", "Baumata Timur", "Baumata Utara", "Bokong", "Kuaklalo", "Oeletsala"]
-    };
-    
-    const listSapi = ['Sapi Bali', 'Sapi Brahman', 'Sapi PO', 'Sapi Simental', 'Sapi Limousin', 'Sapi Angus', 'Sapi FH', 'Lainnya'];
-    const listBabi = ['Babi Landrace', 'Babi Duroc', 'Babi Yorkshire', 'Babi VDL', 'Babi Lokal', 'Lainnya'];
-    const avatarSeeds = ['Felix', 'Aneka', 'Scooter', 'Mimi', 'Bella'];
+function saveOfflineDB() {
+    // Simpan cache lokal tanpa menyertakan password sensitif
+    const safeUsers = usersList.map(u => {
+        const copy = Object.assign({}, u);
+        delete copy.password;
+        return copy;
+    });
 
-    function initWilayah() { 
-        const inputKec = document.getElementById('input-kecamatan'); 
-        const filterKec = document.getElementById('filter-kecamatan'); 
-        
-        if (inputKec) inputKec.innerHTML = ''; 
-        if (filterKec) filterKec.innerHTML = '<option value="Semua">Semua Kecamatan</option>'; 
-        
-        Object.keys(dataWilayahKupang).sort().forEach(kec => { 
-            if (inputKec) inputKec.innerHTML += `<option value="${kec}">${kec}</option>`; 
-            if (filterKec) filterKec.innerHTML += `<option value="${kec}">${kec}</option>`; 
-        }); 
-        
-        updateDesaSelect('input-kecamatan', 'input-lokasi'); 
-        updateDesaFilter();
-    }
-    
-    function updateDesaSelect(idKec, idDesa) { 
-        const kec = document.getElementById(idKec).value; 
-        const selDesa = document.getElementById(idDesa); 
-        if (!selDesa) return;
-        
-        selDesa.innerHTML = ''; 
-        if (dataWilayahKupang[kec]) { 
-            dataWilayahKupang[kec].sort().forEach(desa => { 
-                selDesa.innerHTML += `<option value="${desa}">${desa}</option>`; 
-            }); 
-        } 
-    }
-
-    function updateDesaFilter() {
-        const kec = document.getElementById('filter-kecamatan').value;
-        const selDesa = document.getElementById('filter-desa');
-        if (!selDesa) return;
-        
-        selDesa.innerHTML = '<option value="Semua">Semua Desa</option>';
-        if (kec !== 'Semua' && dataWilayahKupang[kec]) {
-            dataWilayahKupang[kec].sort().forEach(desa => {
-                selDesa.innerHTML += `<option value="${desa}">${desa}</option>`;
-            });
-        }
-        renderDataList();
-    }
-
-    // --- DATABASE LOKAL & MASTER ADMIN ---
-    function loadOfflineDB() {
-        let db = localStorage.getItem('simpro_db');
-        if (db) { 
-            let parsed = JSON.parse(db); 
-            reports = parsed.reports || []; 
-            usersList = parsed.usersList || []; 
-            inboxList = parsed.inboxList || []; 
-            bannerImages = parsed.bannerImages || []; 
-        } else { 
-            reports = [{ ID_Sistem: "SIMPRO-9999", Tanggal: "2026-10-18", Waktu: "09:00", Petugas: "Arnoldus R. Jeheman, S.Pt", Layanan: "IB", Peternak: "Bapak Budi", Kontak: "0812345", Kecamatan: "Amarasi", Lokasi: "Buraen", Spesies: "Sapi", ID_Hewan: "SP-01", ID_Eartag: "ID-99", Bangsa_Induk: "Sapi Bali", IB_Ke: "1", ID_Pejantan: "LIM-01", ID_Pembuatan: "B-01", Bangsa_Pejantan: "Sapi Limousin", GPS: "-10.23,123.45", syncStatus: 'synced' }]; 
-            usersList = []; inboxList = []; bannerImages = []; 
-        }
-
-        let targetAdminUsername = "Arnol28";
-        let defaultAdmin = { name: "Arnoldus R. Jeheman, S.Pt", username: targetAdminUsername, password: "29Yerusalem", role: "admin", whatsapp: "08123456789", email: "tamariska.jeheman@gmail.com", avatar: "Felix" };
-        let adminIdx = usersList.findIndex(u => u.username.toLowerCase() === targetAdminUsername.toLowerCase());
-        if (adminIdx > -1) { 
-            usersList[adminIdx].role = 'admin'; 
-            usersList[adminIdx].email = 'tamariska.jeheman@gmail.com'; 
-        } else { 
-            usersList.unshift(defaultAdmin); 
-        }
-        saveOfflineDB();
-    }
-    
-    function saveOfflineDB() { 
+    try {
         localStorage.setItem('simpro_db', JSON.stringify({
-            reports: reports, 
-            usersList: usersList, 
-            inboxList: inboxList, 
+            reports: reports,
+            usersList: safeUsers,
+            inboxList: inboxList,
             bannerImages: bannerImages
-        })); 
+        }));
+    } catch (e) {
+        console.warn("Penyimpanan lokal penuh, hanya menyimpan ringkasan laporan.");
+    }
+}
+
+function updateOnlineBanner() {
+    const banner = document.getElementById('offline-banner');
+    if (!banner) return;
+    if (IS_OFFLINE || !navigator.onLine) {
+        banner.classList.remove('hidden');
+    } else {
+        banner.classList.add('hidden');
+    }
+}
+
+window.addEventListener('online', updateOnlineBanner);
+window.addEventListener('offline', updateOnlineBanner);
+
+
+// =========================================================================
+// BAGIAN 3: API SERVICE, PAGINATION, & SYNC
+// =========================================================================
+// =========================================================================
+// API SERVICE, CACHE SYNC, & SINKRONISASI OFFLINE - SIMPRO
+// =========================================================================
+
+function createPayload(obj) {
+    const p = new URLSearchParams();
+    for (const key in obj) {
+        if (Object.prototype.hasOwnProperty.call(obj, key)) {
+            p.append(key, obj[key] !== undefined && obj[key] !== null ? obj[key] : '');
+        }
+    }
+    if (authToken && !p.has('authToken')) {
+        p.append('authToken', authToken);
+    }
+    return p;
+}
+
+async function apiGet(action, extraParams) {
+    if (IS_OFFLINE || !GOOGLE_SHEETS_URL || GOOGLE_SHEETS_URL.includes("ISI_DENGAN_URL")) {
+        return { result: 'offline' };
+    }
+    const qs = new URLSearchParams();
+    qs.append('action', action);
+    if (authToken) qs.append('authToken', authToken);
+    if (extraParams) {
+        for (const key in extraParams) {
+            if (Object.prototype.hasOwnProperty.call(extraParams, key)) {
+                qs.append(key, extraParams[key] !== undefined && extraParams[key] !== null ? extraParams[key] : '');
+            }
+        }
+    }
+    qs.append('t', String(Date.now()));
+
+    const res = await fetch(`${GOOGLE_SHEETS_URL}?${qs.toString()}`);
+    const json = await res.json();
+    if (json && json.code === 'UNAUTHORIZED') {
+        handleSessionExpired(json.message);
+    }
+    return json;
+}
+
+async function apiPost(action, dataObj) {
+    if (IS_OFFLINE || !GOOGLE_SHEETS_URL || GOOGLE_SHEETS_URL.includes("ISI_DENGAN_URL")) {
+        return { result: 'offline' };
+    }
+    const payload = createPayload(Object.assign({ action: action }, dataObj || {}));
+    const res = await fetch(GOOGLE_SHEETS_URL, {
+        method: 'POST',
+        body: payload
+    });
+    const json = await res.json();
+    if (json && json.code === 'UNAUTHORIZED') {
+        handleSessionExpired(json.message);
+    }
+    return json;
+}
+
+function handleSessionExpired(msg) {
+    showToast(msg || 'Sesi berakhir. Silakan login kembali.', true);
+    setTimeout(() => {
+        handleLogout();
+    }, 1500);
+}
+
+async function fetchCloudData(forceRefresh) {
+    if (!currentUser || !authToken) return;
+    if (viewCache.cloudLoaded && !forceRefresh) return;
+
+    if (IS_OFFLINE) {
+        loadOfflineDB();
+        updateDashboard();
+        updateSyncBadge();
+        if (currentUser.role === 'admin') {
+            renderUserManagement();
+            renderInbox();
+            updateInboxBadge();
+        }
+        return;
     }
 
-    function backupDatabase() { 
-        const db = localStorage.getItem('simpro_db'); 
-        if(!db) return showToast("Database kosong!", true); 
-        const blob = new Blob([db], {type: "application/json"}); 
-        const url = URL.createObjectURL(blob); 
-        const a = document.createElement('a'); 
-        a.href = url; 
-        a.download = `Backup_SIMPRO_DB_${new Date().toISOString().slice(0,10)}.json`; 
-        document.body.appendChild(a); 
-        a.click(); 
-        document.body.removeChild(a); 
-        showToast("Database diunduh!"); 
+    try {
+        const json = await apiGet('getAllData');
+        if (json && json.result === 'success') {
+            // Pertahankan laporan pending offline yang belum sempat terunggah
+            const localPending = reports.filter(r => r.syncStatus === 'pending');
+            const serverReports = json.reports || [];
+            reports = localPending.concat(serverReports);
+
+            if (currentUser.role === 'admin') {
+                usersList = json.users || [];
+                inboxList = json.inbox || [];
+            }
+            if (json.banners) {
+                bannerImages = json.banners.map(b => b.image_data).filter(Boolean);
+            }
+
+            viewCache.cloudLoaded = true;
+            viewCache.lastFetchedAt = Date.now();
+            viewCache.dataQueryKey = '';
+
+            saveOfflineDB();
+            if (typeof populateFilterYears === 'function') populateFilterYears();
+            updateDashboard();
+            updateSyncBadge();
+            if (currentUser.role === 'admin') {
+                renderUserManagement();
+                renderInbox();
+                updateInboxBadge();
+            }
+        }
+    } catch (e) {
+        console.warn("Gagal Fetch Cloud, menggunakan cache lokal.", e);
     }
-    
-    function restoreDatabase(event) { 
-        const file = event.target.files[0]; 
-        if(!file) return; 
-        const reader = new FileReader(); 
-        reader.onload = function(e) { 
-            try { 
-                const content = e.target.result; 
-                JSON.parse(content); 
-                localStorage.setItem('simpro_db', content); 
-                showToast("Database dipulihkan!"); 
-                setTimeout(() => location.reload(), 1500); 
-            } catch(err) { 
-                showToast("File tidak valid!", true); 
-            } 
-        }; 
-        reader.readAsText(file); 
+}
+
+async function fetchReportsPage(params, append) {
+    if (IS_OFFLINE || !authToken) return null;
+    try {
+        const json = await apiGet('getReports', params);
+        if (json && json.result === 'success') {
+            const localPending = reports.filter(r => r.syncStatus === 'pending');
+            const serverItems = json.items || [];
+            if (append) {
+                viewCache.dataItems = viewCache.dataItems.concat(serverItems);
+            } else {
+                viewCache.dataItems = (params.offset === 0 && params.layanan === 'Semua' && !params.search && !params.tanggal && params.bulan === 'Semua' && params.tahun === 'Semua' && params.kecamatan === 'Semua' && params.desa === 'Semua')
+                    ? localPending.concat(serverItems)
+                    : serverItems;
+            }
+            viewCache.dataTotal = json.total || 0;
+            viewCache.dataOffset = (json.offset || 0) + serverItems.length;
+            return json;
+        }
+    } catch (e) {
+        console.warn("Gagal mengambil halaman laporan dari backend, fallback ke cache lokal.", e);
+    }
+    return null;
+}
+
+function updateSyncBadge() {
+    const badge = document.getElementById('sync-badge');
+    if (!badge) return;
+    const pending = reports.filter(x => x.syncStatus === 'pending').length;
+    if (pending > 0) {
+        badge.innerText = pending;
+        badge.classList.remove('hidden');
+        badge.classList.add('flex');
+    } else {
+        badge.classList.add('hidden');
+        badge.classList.remove('flex');
+    }
+}
+
+async function syncPendingData(evt) {
+    const pendingReps = reports.filter(r => r.syncStatus === 'pending');
+    if (pendingReps.length === 0) {
+        showToast("Menarik data terbaru...");
+        await fetchCloudData(true);
+        showToast("Data sudah sinkron.");
+        return;
     }
 
-    // --- UPLOAD FOTO BANNER DASHBOARD ---
-    function handleBannerUpload(event) {
-        const files = event.target.files; 
-        if(!files || files.length === 0) return; 
-        showToast("Mengunggah foto...");
-        
-        Array.from(files).forEach(file => { 
-            compressImageToBase64(file, 800, async function(dataUrl) { 
-                if(IS_OFFLINE) {
-                    bannerImages.push(dataUrl); 
-                    saveOfflineDB(); 
-                    renderBanners(); 
-                    showToast("Foto slide lokal ditambahkan!");
-                } else {
-                    const payload = createPayload({action: 'uploadBanner', image: dataUrl});
-                    try { 
-                        await fetch(GOOGLE_SHEETS_URL, {method: 'POST', body: payload}); 
-                        bannerImages.push(dataUrl); 
-                        saveOfflineDB(); 
-                        renderBanners(); 
-                        showToast("Foto slide Online sukses!"); 
-                    } catch(err) { 
-                        showToast("Gagal upload ke server", true); 
-                    }
-                }
-            }); 
+    if (IS_OFFLINE || !navigator.onLine) {
+        showToast("Perangkat masih offline. Coba lagi saat ada sinyal.", true);
+        return;
+    }
+
+    const btn = evt ? evt.currentTarget : document.getElementById('btn-sync-header');
+    const icon = btn ? btn.querySelector('i') : null;
+    if (icon) icon.classList.add('fa-spin');
+    showToast(`Mengunggah ${pendingReps.length} laporan tertunda...`);
+
+    let successCount = 0;
+    let failCount = 0;
+
+    for (let i = 0; i < pendingReps.length; i++) {
+        const rep = pendingReps[i];
+        try {
+            const res = await apiPost('submitReport', rep);
+            if (res && res.result === 'success') {
+                rep.syncStatus = 'synced';
+                if (res.idSistem) rep.ID_Sistem = res.idSistem;
+                successCount++;
+            } else {
+                failCount++;
+            }
+        } catch (err) {
+            failCount++;
+        }
+    }
+
+    saveOfflineDB();
+    updateSyncBadge();
+    if (icon) icon.classList.remove('fa-spin');
+
+    if (successCount > 0) {
+        viewCache.dataQueryKey = '';
+        await fetchCloudData(true);
+    }
+
+    if (failCount === 0) {
+        showToast(`${successCount} data berhasil disinkronkan ke server!`);
+    } else {
+        showToast(`${successCount} terkirim, ${failCount} gagal. Coba lagi.`, true);
+    }
+}
+
+async function refreshActiveViewData() {
+    showToast("Memperbarui data dari server...");
+    viewCache.dataQueryKey = '';
+    await fetchCloudData(true);
+    renderDataList(true);
+    showToast("Data terbaru dimuat.");
+}
+
+
+// =========================================================================
+// BAGIAN 4: SETTINGS, NAVIGASI CACHE, KOMPRESI, & VOICE
+// =========================================================================
+// =========================================================================
+// PENGATURAN TEMA, TOAST, NAVIGASI CACHE, VOICE COMMAND, & KOMPRESI FOTO
+// =========================================================================
+
+function showToast(msg, err = false) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    document.getElementById('toast-msg').innerText = msg;
+    document.getElementById('toast-icon').className = err
+        ? "fas fa-exclamation-circle text-pink-600 mr-3 text-xl"
+        : "fas fa-check-circle text-emerald-500 mr-3 text-xl";
+    t.classList.remove('-translate-y-40', 'opacity-0');
+    t.classList.add('translate-y-0', 'opacity-100');
+    setTimeout(() => {
+        t.classList.remove('translate-y-0', 'opacity-100');
+        t.classList.add('-translate-y-40', 'opacity-0');
+    }, 3000);
+}
+
+function showSettingsModal() {
+    document.getElementById('settings-modal').classList.remove('hidden');
+    document.getElementById('settings-modal').classList.add('flex');
+}
+
+function closeSettingsModal() {
+    document.getElementById('settings-modal').classList.add('hidden');
+    document.getElementById('settings-modal').classList.remove('flex');
+}
+
+function initSettings() {
+    const saved = localStorage.getItem('simpro_settings');
+    if (saved) {
+        const s = JSON.parse(saved);
+        document.getElementById('toggle-dark').checked = Boolean(s.darkMode);
+        document.getElementById('toggle-anim').checked = Boolean(s.batterySaver);
+    }
+    executeSettings();
+}
+
+function applySettings() {
+    const s = {
+        darkMode: document.getElementById('toggle-dark').checked,
+        batterySaver: document.getElementById('toggle-anim').checked
+    };
+    localStorage.setItem('simpro_settings', JSON.stringify(s));
+    executeSettings();
+    showToast("Pengaturan diterapkan.");
+    if (layananChartObj) renderChart();
+}
+
+function executeSettings() {
+    const s = JSON.parse(localStorage.getItem('simpro_settings') || '{"darkMode":false,"batterySaver":false}');
+    if (s.darkMode) {
+        document.body.classList.add('dark-mode');
+    } else {
+        document.body.classList.remove('dark-mode');
+    }
+    if (s.batterySaver) {
+        document.body.classList.add('no-anim');
+    } else {
+        document.body.classList.remove('no-anim');
+    }
+}
+
+function switchView(id) {
+    try {
+        document.querySelectorAll('.view-section').forEach(e => e.classList.add('hidden'));
+        const target = document.getElementById('view-' + id);
+        if (target) target.classList.remove('hidden');
+
+        // Render langsung dari cache memori (0 detik), tarik cloud hanya bila belum pernah dimuat
+        if (!viewCache.cloudLoaded && currentUser) {
+            fetchCloudData(false);
+        }
+
+        if (id === 'profile') loadProfileData();
+        if (id === 'data') renderDataList(false);
+        if (id === 'dashboard') {
+            renderPengingat();
+            setTimeout(() => renderChart(), 100);
+            renderBanners();
+            updateSyncBadge();
+        }
+        if (id === 'users' && currentUser && currentUser.role === 'admin') renderUserManagement();
+        if (id === 'inbox' && currentUser && currentUser.role === 'admin') {
+            renderInbox();
+            updateInboxBadge();
+        }
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            if (btn.dataset.target === 'view-' + id) {
+                btn.classList.remove('text-slate-400');
+                btn.classList.add('text-emerald-600');
+            } else {
+                btn.classList.remove('text-emerald-600');
+                btn.classList.add('text-slate-400');
+            }
         });
+        window.scrollTo(0, 0);
+    } catch (error) {
+        console.error("Gagal pindah menu", error);
     }
-    
-    async function clearBanners() { 
-        if(confirm("Hapus semua foto banner untuk SEMUA PENGGUNA?")) { 
-            if(!IS_OFFLINE) {
-                const payload = createPayload({action: 'deleteBanners'});
-                try { 
-                    await fetch(GOOGLE_SHEETS_URL, {method: 'POST', body: payload}); 
-                } catch(e) {}
+}
+
+// --- KOMPRESI GAMBAR ADAPTIF (AMAN BATAS 50.000 KARAKTER GOOGLE SHEETS) ---
+function compressImageToBase64(file, maxSize, callback) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            let w = img.width;
+            let h = img.height;
+            if (w > h) {
+                if (w > maxSize) { h = Math.round(h * (maxSize / w)); w = maxSize; }
+            } else {
+                if (h > maxSize) { w = Math.round(w * (maxSize / h)); h = maxSize; }
             }
-            bannerImages = []; 
-            saveOfflineDB(); 
-            renderBanners(); 
-            showToast("Banner dikosongkan."); 
-        } 
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            let quality = 0.6;
+            let dataUrl = '';
+
+            // Turunkan kualitas bertahap bila hasil Base64 masih mendekati limit sel sheet
+            for (let attempt = 0; attempt < 4; attempt++) {
+                canvas.width = w;
+                canvas.height = h;
+                ctx.clearRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                dataUrl = canvas.toDataURL('image/jpeg', quality);
+                if (dataUrl.length <= MAX_SHEET_IMAGE_CHARS) break;
+                quality -= 0.15;
+                w = Math.round(w * 0.8);
+                h = Math.round(h * 0.8);
+            }
+            callback(dataUrl);
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+// --- KONTROL SUARA J.A.R.V.I.S ---
+function playJarvisVoice(text) {
+    if (!('speechSynthesis' in window)) return;
+    const s = JSON.parse(localStorage.getItem('simpro_settings') || '{"batterySaver":false}');
+    if (s.batterySaver) return;
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'id-ID';
+    utterance.pitch = 0.5;
+    utterance.rate = 1.0;
+
+    const voices = window.speechSynthesis.getVoices();
+    const aiVoice =
+        voices.find(v => v.lang === 'id-ID' && v.name.includes('Male')) ||
+        voices.find(v => v.lang === 'id-ID') ||
+        voices.find(v => v.name.includes('Google UK English Male'));
+    if (aiVoice) utterance.voice = aiVoice;
+    window.speechSynthesis.speak(utterance);
+}
+
+if ('speechSynthesis' in window) {
+    window.speechSynthesis.onvoiceschanged = function() {
+        window.speechSynthesis.getVoices();
+    };
+}
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition;
+let isListening = false;
+
+if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'id-ID';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = function() {
+        isListening = true;
+        const mic = document.getElementById('mic-btn');
+        if (mic) {
+            mic.classList.add('animate-pulse', 'bg-rose-500');
+            mic.classList.remove('bg-emerald-600');
+        }
+        showToast("J.A.R.V.I.S Mendengarkan...");
+    };
+    recognition.onresult = function(event) {
+        const command = event.results[0][0].transcript.toLowerCase();
+        showToast('Perintah: "' + command + '"');
+        processVoiceCommand(command);
+    };
+    recognition.onspeechend = function() {
+        recognition.stop();
+    };
+    recognition.onend = function() {
+        isListening = false;
+        const mic = document.getElementById('mic-btn');
+        if (mic) {
+            mic.classList.remove('animate-pulse', 'bg-rose-500');
+            mic.classList.add('bg-emerald-600');
+        }
+    };
+    recognition.onerror = function() {
+        showToast("Gagal mendengar suara.", true);
+    };
+}
+
+function toggleVoiceCommand() {
+    if (!SpeechRecognition) {
+        showToast("Browser tidak mendukung fitur suara.", true);
+        return;
     }
-    
-    function renderBanners() {
-        const container = document.getElementById('banner-slider'); 
-        const delBtn = document.getElementById('btn-delete-banner'); 
-        if(!container) return;
-        
-        clearInterval(bannerInterval);
-        
-        if(currentUser && currentUser.role === 'admin' && bannerImages.length > 0) { 
-            if(delBtn) delBtn.classList.remove('hidden'); 
-        } else { 
-            if(delBtn) delBtn.classList.add('hidden'); 
+    if (isListening) recognition.stop();
+    else recognition.start();
+}
+
+function processVoiceCommand(cmd) {
+    if (cmd.includes('peta') || cmd.includes('sebaran') || cmd.includes('map')) {
+        switchView('dashboard');
+        setTimeout(openMapModal, 500);
+    } else if (cmd.includes('lapor') || cmd.includes('tambah')) {
+        switchView('lapor');
+    } else if (cmd.includes('data') || cmd.includes('tabel')) {
+        switchView('data');
+    } else if (cmd.includes('profil') || cmd.includes('akun')) {
+        switchView('profile');
+    } else if (cmd.includes('id card') || cmd.includes('kartu') || cmd.includes('identitas')) {
+        switchView('profile');
+        setTimeout(showIdCard, 500);
+    } else if (cmd.includes('pengguna') || cmd.includes('user') || cmd.includes('admin')) {
+        if (currentUser && currentUser.role === 'admin') switchView('users');
+        else showToast("Akses ditolak.", true);
+    } else if (cmd.includes('pesan') || cmd.includes('inbox') || cmd.includes('amplop')) {
+        if (currentUser && currentUser.role === 'admin') switchView('inbox');
+        else showToast("Akses ditolak.", true);
+    } else if (cmd.includes('keluar') || cmd.includes('logout')) {
+        handleLogout();
+    } else {
+        showToast("Perintah tidak dimengerti.", true);
+    }
+}
+
+
+// =========================================================================
+// BAGIAN 5: DASHBOARD, PENGINGAT, CHART, PETA, & BANNER
+// =========================================================================
+// =========================================================================
+// DASHBOARD: STATISTIK, BANNER SLIDER, PENGINGAT, CHART, & PETA - SIMPRO
+// =========================================================================
+
+function updateDashboard() {
+    document.getElementById('stat-ib').innerText = reports.filter(r => r.Layanan === 'IB').length;
+    document.getElementById('stat-pkb').innerText = reports.filter(r => r.Layanan === 'PKB').length;
+    document.getElementById('stat-kelahiran').innerText = reports.filter(r => r.Layanan === 'Kelahiran').length;
+    document.getElementById('stat-total').innerText = reports.length;
+    renderPengingat();
+    setTimeout(() => renderChart(), 100);
+    renderBanners();
+}
+
+function renderPengingat() {
+    const c = document.getElementById('pengingat-list');
+    const pCont = document.getElementById('pengingat-container');
+    if (!c || !pCont || !currentUser) return;
+
+    const myReps = reports.filter(r => r.Username === currentUser.username || r.Petugas === currentUser.name);
+    const pending = [];
+    const ibs = myReps.filter(r => r.Layanan === 'IB');
+    const pkbs = myReps.filter(r => r.Layanan === 'PKB' && r.Hasil_PKB === 'Bunting');
+
+    ibs.forEach(ib => {
+        const hasPkb = myReps.some(p => p.Layanan === 'PKB' && p.ID_Hewan === ib.ID_Hewan && new Date(p.Tanggal) >= new Date(ib.Tanggal));
+        if (!hasPkb) {
+            pending.push({
+                tipe: 'PKB',
+                idHewan: ib.ID_Hewan,
+                peternak: ib.Peternak,
+                tglOri: ib.Tanggal,
+                msg: 'Belum lapor PKB (IB Tgl ' + ib.Tanggal + ')'
+            });
         }
-        
-        if(!bannerImages || bannerImages.length === 0) { 
-            container.innerHTML = `<div class="absolute inset-0 bg-gradient-to-br from-emerald-600 to-sky-600"></div><i class="fas fa-cow absolute -right-6 -bottom-6 text-white opacity-20" style="font-size: 10rem;"></i>`; 
-            return; 
+    });
+
+    pkbs.forEach(pkb => {
+        const hasLahir = myReps.some(l => l.Layanan === 'Kelahiran' && l.ID_Hewan === pkb.ID_Hewan && new Date(l.Tanggal) >= new Date(pkb.Tanggal));
+        if (!hasLahir) {
+            pending.push({
+                tipe: 'Kelahiran',
+                idHewan: pkb.ID_Hewan,
+                peternak: pkb.Peternak,
+                tglOri: pkb.Tanggal,
+                msg: 'Pantau Kelahiran (Bunting sejak ' + pkb.Tanggal + ')'
+            });
         }
-        
-        let html = ''; 
-        bannerImages.forEach((img, idx) => { 
-            let opacity = idx === 0 ? 'opacity-100' : 'opacity-0'; 
-            html += `<img src="${img}" class="banner-slide absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${opacity}">`; 
+    });
+
+    if (pending.length === 0) {
+        pCont.classList.add('hidden');
+        c.innerHTML = '';
+        return;
+    }
+
+    pCont.classList.remove('hidden');
+    const isDark = document.body.classList.contains('dark-mode');
+    let html = '';
+    pending.forEach((p, idx) => {
+        const icon = p.tipe === 'PKB'
+            ? '<i class="fas fa-stethoscope text-emerald-500 text-2xl"></i>'
+            : '<i class="fas fa-baby text-pink-500 text-2xl"></i>';
+        const btnText = p.tipe === 'PKB' ? 'LAPOR PKB' : 'UPLOAD KELAHIRAN';
+        let bgAlert = p.tipe === 'PKB' ? 'border-emerald-500 bg-emerald-50' : 'border-pink-500 bg-pink-50';
+        if (isDark) bgAlert = p.tipe === 'PKB' ? 'border-emerald-500 bg-slate-800' : 'border-pink-500 bg-slate-800';
+
+        html += '<div class="glass-card p-4 border-l-4 ' + bgAlert + ' flex items-center justify-between shadow-sm mb-3">' +
+            '<div class="flex items-center gap-4">' + icon +
+            '<div><p class="text-[11px] font-black text-slate-800">' + escapeHtml(p.idHewan) +
+            ' <span class="text-[9px] font-normal text-slate-500">(' + escapeHtml(p.peternak) + ')</span></p>' +
+            '<p class="text-[9px] font-bold text-amber-600 mt-0.5">' + escapeHtml(p.msg) + '</p></div></div>' +
+            '<button type="button" data-idx="' + idx + '" class="btn-autofill-reminder bg-blue-600 text-white text-[9px] font-black px-4 py-2.5 rounded-lg shadow-sm active:scale-95 transition whitespace-nowrap">' + btnText + '</button></div>';
+    });
+
+    c.innerHTML = html;
+    c.querySelectorAll('.btn-autofill-reminder').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const item = pending[Number(btn.dataset.idx)];
+            if (item) autoFillLapor(item.tipe, item.idHewan, item.peternak, item.tglOri);
         });
-        container.innerHTML = html;
-        
-        if(bannerImages.length > 1) { 
-            currentBannerIndex = 0; 
-            bannerInterval = setInterval(() => { 
-                let slides = document.querySelectorAll('.banner-slide'); 
-                if(slides.length === 0) return; 
-                
-                slides[currentBannerIndex].classList.remove('opacity-100'); 
-                slides[currentBannerIndex].classList.add('opacity-0'); 
-                
-                currentBannerIndex = (currentBannerIndex + 1) % slides.length; 
-                
-                slides[currentBannerIndex].classList.remove('opacity-0'); 
-                slides[currentBannerIndex].classList.add('opacity-100'); 
-            }, 4000); 
+    });
+}
+
+function autoFillLapor(layanan, idHewan, peternak, tglLalu) {
+    switchView('lapor');
+    document.getElementById('form-type').value = layanan;
+    toggleFormFields();
+    document.querySelector('input[name="ID_Hewan"]').value = idHewan;
+    document.querySelector('input[name="Peternak"]').value = peternak;
+    document.querySelector('input[name="Tgl_IB_Lalu"]').value = tglLalu;
+    document.querySelector('input[name="Pelapor_IB_Lalu"]').value = currentUser ? currentUser.name : '';
+    showToast('Form otomatis diisi!');
+}
+
+function renderChart() {
+    const ctx = document.getElementById('layananChart');
+    if (!ctx) return;
+
+    const ib = reports.filter(r => r.Layanan === 'IB').length;
+    const pkb = reports.filter(r => r.Layanan === 'PKB').length;
+    const lahir = reports.filter(r => r.Layanan === 'Kelahiran').length;
+
+    if (layananChartObj) layananChartObj.destroy();
+
+    const textColor = document.body.classList.contains('dark-mode') ? '#cbd5e1' : '#334155';
+    layananChartObj = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Inseminasi (IB)', 'Kebuntingan (PKb)', 'Kelahiran'],
+            datasets: [{
+                data: [ib, pkb, lahir],
+                backgroundColor: ['#0284c7', '#10b981', '#ec4899'],
+                borderWidth: 2,
+                borderColor: document.body.classList.contains('dark-mode') ? '#1e293b' : '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right', labels: { color: textColor, font: { family: 'Outfit', size: 10, weight: 'bold' } } }
+            },
+            cutout: '65%'
         }
-    }
+    });
+}
 
-    // --- SINKRONISASI OFFLINE ---
-    function updateInboxBadge() { 
-        const badge = document.getElementById('inbox-badge'); 
-        if(!badge) return; 
-        let pending = inboxList.filter(x => x.status === 'Belum Diproses').length; 
-        if(pending > 0) { 
-            badge.innerText = pending; 
-            badge.classList.remove('hidden'); 
-            badge.classList.add('flex'); 
-        } else { 
-            badge.classList.add('hidden'); 
-            badge.classList.remove('flex'); 
-        } 
-    }
-
-    function updateSyncBadge() { 
-        const badge = document.getElementById('sync-badge'); 
-        if(!badge) return; 
-        let pending = reports.filter(x => x.syncStatus === 'pending').length; 
-        if(pending > 0) { 
-            badge.innerText = pending; 
-            badge.classList.remove('hidden'); 
-            badge.classList.add('flex'); 
-        } else { 
-            badge.classList.add('hidden'); 
-            badge.classList.remove('flex'); 
-        } 
-    }
-    
-    function syncPendingData() { 
-        let pendingReps = reports.filter(r => r.syncStatus === 'pending'); 
-        if(pendingReps.length === 0) return showToast("Semua data sudah tersinkronisasi."); 
-        
-        showToast("Mensinkronisasi data..."); 
-        const btn = event.currentTarget; 
-        btn.querySelector('i').classList.add('fa-spin'); 
-        
-        setTimeout(() => { 
-            reports.forEach(r => { 
-                if(r.syncStatus === 'pending') r.syncStatus = 'synced'; 
-            }); 
-            saveOfflineDB(); 
-            updateSyncBadge(); 
-            btn.querySelector('i').classList.remove('fa-spin'); 
-            showToast(`${pendingReps.length} Data berhasil diunggah!`); 
-        }, 2000); 
-    }
-
-    // --- TAMPILKAN PASSWORD ---
-    function togglePassword(i, icon) { 
-        const inp = document.getElementById(i); 
-        const ic = document.getElementById(icon); 
-        if(inp.type === 'password'){ 
-            inp.type = 'text'; 
-            ic.className = 'fas fa-eye-slash text-emerald-600'; 
-        } else { 
-            inp.type = 'password'; 
-            ic.className = 'fas fa-eye text-slate-400'; 
-        } 
-    }
-
-    // --- INISIALISASI HALAMAN ---
-    window.onload = () => {
-        initSettings(); 
-        document.getElementById('input-tanggal').valueAsDate = new Date();
-        if(IS_OFFLINE) loadOfflineDB();
-        
-        const session = sessionStorage.getItem('simpro_pro_session');
-        if(session) { 
-            currentUser = JSON.parse(session); 
-            if(IS_OFFLINE) { 
-                let dbUser = usersList.find(u => u.username.toLowerCase() === currentUser.username.toLowerCase()); 
-                if(dbUser) { 
-                    currentUser = dbUser; 
-                    sessionStorage.setItem('simpro_pro_session', JSON.stringify(currentUser)); 
-                } 
-            } 
-            startAppFlow(); 
+function openMapModal() {
+    document.getElementById('peta-modal').classList.remove('hidden');
+    document.getElementById('peta-modal').classList.add('flex');
+    setTimeout(() => {
+        if (!map) {
+            map = L.map('map-container').setView([-10.1706, 123.5828], 10);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: 'Â© OpenStreetMap' }).addTo(map);
         }
-        updateBangsaList('input-pejantan', listSapi); 
-        updateBangsaInduk(); 
-        generateAvatarSelectors(); 
-        initWilayah(); 
-        fetchCloudData();
-    }
+        map.invalidateSize();
+        plotMarkers();
+    }, 300);
+}
 
-    // --- LOGIN ONLINE & LOKAL ---
-    async function handleLogin(e) {
-        e.preventDefault(); 
-        const u = document.getElementById('login-username').value.trim(); 
-        const p = document.getElementById('login-password').value.trim(); 
-        const btn = document.getElementById('btn-login'); 
-        const originalText = btn.innerHTML;
+function closeMapModal() {
+    document.getElementById('peta-modal').classList.add('hidden');
+    document.getElementById('peta-modal').classList.remove('flex');
+}
 
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> MEMERIKSA DATA...'; 
-        btn.disabled = true;
-
-        // Jika Online, tarik data terbaru dari Google Sheets dulu (Bypass CORS dengan GET)
-        if (!IS_OFFLINE) {
-            try { 
-                let res = await fetch(`${GOOGLE_SHEETS_URL}?action=getAllData&t=${new Date().getTime()}`); 
-                let json = await res.json(); 
-                if(json && json.result === 'success') { 
-                    usersList = json.users || []; 
-                    saveOfflineDB(); 
-                } 
-            } catch(err) { 
-                console.log("Gagal sync user, menggunakan data lokal."); 
-            }
-        }
-
-        setTimeout(() => {
-            let foundUser = usersList.find(user => user.username.toLowerCase() === u.toLowerCase());
-            
-            if (!foundUser || foundUser.password !== p) { 
-                showToast('Username atau Kata Sandi salah!', true); 
-                btn.innerHTML = originalText; 
-                btn.disabled = false; 
-                return; 
-            }
-            
-            currentUser = { ...foundUser }; 
-            if(!currentUser.avatar) currentUser.avatar = 'Felix'; 
-            sessionStorage.setItem('simpro_pro_session', JSON.stringify(currentUser)); 
-            
-            startAppFlow(); 
-            showToast('Akses Diberikan!'); 
-            playJarvisVoice("Akses diterima. Selamat bertugas."); 
-            
-            btn.innerHTML = originalText; 
-            btn.disabled = false;
-        }, 500);
-    }
-
-    async function fetchCloudData() {
-        if (IS_OFFLINE) { 
-            loadOfflineDB(); 
-            if (currentUser) { 
-                updateDashboard(); 
-                updateSyncBadge(); 
-                if(currentUser.role === 'admin') { 
-                    renderUserManagement(); renderInbox(); updateInboxBadge(); 
-                } 
-            } 
-            return; 
-        }
-        if(!GOOGLE_SHEETS_URL || GOOGLE_SHEETS_URL.includes("ISI_DENGAN_URL")) return;
-        
-        try { 
-            let res = await fetch(`${GOOGLE_SHEETS_URL}?action=getAllData&t=${new Date().getTime()}`); 
-            let json = await res.json(); 
-            if(json && json.result === 'success') { 
-                reports = json.reports || []; 
-                usersList = json.users || []; 
-                inboxList = json.inbox || []; 
-                if(json.banners) { 
-                    bannerImages = json.banners.map(b => b.image_data).filter(Boolean); 
+function plotMarkers() {
+    if (!map) return;
+    map.eachLayer((layer) => {
+        if (layer instanceof L.Marker || layer instanceof L.CircleMarker) map.removeLayer(layer);
+    });
+    reports.forEach(r => {
+        if (r.GPS && r.GPS.includes(',')) {
+            const coords = r.GPS.split(',');
+            if (coords.length === 2) {
+                const lat = parseFloat(coords[0]);
+                const lng = parseFloat(coords[1]);
+                if (!isNaN(lat) && !isNaN(lng)) {
+                    const color = r.Layanan === 'IB' ? '#0284c7' : (r.Layanan === 'PKB' ? '#10b981' : '#ec4899');
+                    const circle = L.circleMarker([lat, lng], {
+                        radius: 6, fillColor: color, color: '#fff', weight: 1, opacity: 1, fillOpacity: 0.8
+                    }).addTo(map);
+                    circle.bindPopup(
+                        '<b>' + escapeHtml(r.Layanan) + '</b><br>' +
+                        escapeHtml(r.Peternak) + '<br>' +
+                        escapeHtml(r.Spesies) + ' (' + escapeHtml(r.ID_Hewan) + ')<br>' +
+                        '<span style="font-size:10px">' + escapeHtml(r.Tanggal) + '</span>'
+                    );
                 }
+            }
+        }
+    });
+}
+
+function handleBannerUpload(event) {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+    showToast("Mengunggah foto banner...");
+
+    Array.from(files).forEach(file => {
+        compressImageToBase64(file, 700, async function(dataUrl) {
+            if (IS_OFFLINE) {
+                bannerImages.push(dataUrl);
                 saveOfflineDB();
-                if (currentUser) { 
-                    updateDashboard(); 
-                    if(currentUser.role === 'admin') { 
-                        renderUserManagement(); renderInbox(); updateInboxBadge(); 
-                    } 
-                } 
-            } 
-        } catch(e) { console.log("Gagal Fetch Cloud", e); }
-    }
-
-    // --- PENGINGAT PETUGAS ---
-    function renderPengingat() {
-        const c = document.getElementById('pengingat-list'); 
-        const pCont = document.getElementById('pengingat-container'); 
-        if(!c || !pCont) return;
-        
-        let myReps = reports.filter(r => r.Username === currentUser.username || r.Petugas === currentUser.name); 
-        let pending = [];
-        let ibs = myReps.filter(r => r.Layanan === 'IB'); 
-        let pkbs = myReps.filter(r => r.Layanan === 'PKB' && r.Hasil_PKB === 'Bunting');
-        
-        ibs.forEach(ib => { 
-            let hasPkb = myReps.some(p => p.Layanan === 'PKB' && p.ID_Hewan === ib.ID_Hewan && new Date(p.Tanggal) >= new Date(ib.Tanggal)); 
-            if(!hasPkb) { 
-                pending.push({ tipe: 'PKB', idHewan: ib.ID_Hewan, peternak: ib.Peternak, tglOri: ib.Tanggal, msg: `Belum lapor PKB (IB Tgl ${ib.Tanggal})` }); 
-            } 
-        });
-        
-        pkbs.forEach(pkb => { 
-            let hasLahir = myReps.some(l => l.Layanan === 'Kelahiran' && l.ID_Hewan === pkb.ID_Hewan && new Date(l.Tanggal) >= new Date(pkb.Tanggal)); 
-            if(!hasLahir) { 
-                pending.push({ tipe: 'Kelahiran', idHewan: pkb.ID_Hewan, peternak: pkb.Peternak, tglOri: pkb.Tanggal, msg: `Pantau Kelahiran (Bunting sejak ${pkb.Tanggal})` }); 
-            } 
-        });
-
-        if(pending.length === 0) { 
-            pCont.classList.add('hidden'); 
-        } else {
-            pCont.classList.remove('hidden'); 
-            let html = '';
-            pending.forEach(p => {
-                let icon = p.tipe === 'PKB' ? '<i class="fas fa-stethoscope text-emerald-500 text-2xl"></i>' : '<i class="fas fa-baby text-pink-500 text-2xl"></i>'; 
-                let btnText = p.tipe === 'PKB' ? 'LAPOR PKB' : 'UPLOAD KELAHIRAN'; 
-                let bgAlert = p.tipe === 'PKB' ? 'border-emerald-500 bg-emerald-50' : 'border-pink-500 bg-pink-50'; 
-                
-                if(document.body.classList.contains('dark-mode')){ 
-                    bgAlert = p.tipe === 'PKB' ? 'border-emerald-500 bg-slate-800' : 'border-pink-500 bg-slate-800'; 
+                renderBanners();
+                showToast("Foto slide lokal ditambahkan!");
+                return;
+            }
+            try {
+                const res = await apiPost('uploadBanner', { image: dataUrl });
+                if (res && res.result === 'success') {
+                    bannerImages.push(dataUrl);
+                    saveOfflineDB();
+                    renderBanners();
+                    showToast("Foto slide Online sukses!");
+                } else {
+                    showToast((res && res.message) ? res.message : "Gagal upload ke server", true);
                 }
-                html += `<div class="glass-card p-4 border-l-4 ${bgAlert} flex items-center justify-between shadow-sm mb-3"><div class="flex items-center gap-4">${icon}<div><p class="text-[11px] font-black text-slate-800">${p.idHewan} <span class="text-[9px] font-normal text-slate-500">(${p.peternak})</span></p><p class="text-[9px] font-bold text-amber-600 mt-0.5">${p.msg}</p></div></div><button onclick="autoFillLapor('${p.tipe}', '${p.idHewan}', '${p.peternak}', '${p.tglOri}')" class="bg-blue-600 text-white text-[9px] font-black px-4 py-2.5 rounded-lg shadow-sm active:scale-95 transition whitespace-nowrap">${btnText}</button></div>`;
-            }); 
-            c.innerHTML = html;
-        }
-    }
-
-    function autoFillLapor(layanan, idHewan, peternak, tglLalu) { 
-        switchView('lapor'); 
-        document.getElementById('form-type').value = layanan; 
-        toggleFormFields(); 
-        document.querySelector('input[name="ID_Hewan"]').value = idHewan; 
-        document.querySelector('input[name="Peternak"]').value = peternak; 
-        document.querySelector('input[name="Tgl_IB_Lalu"]').value = tglLalu; 
-        document.querySelector('input[name="Pelapor_IB_Lalu"]').value = currentUser.name; 
-        showToast('Form otomatis diisi!'); 
-    }
-    
-    function renderChart() { 
-        const ctx = document.getElementById('layananChart'); 
-        if(!ctx) return; 
-        
-        const ib = reports.filter(r => r.Layanan === 'IB').length; 
-        const pkb = reports.filter(r => r.Layanan === 'PKB').length; 
-        const lahir = reports.filter(r => r.Layanan === 'Kelahiran').length; 
-        
-        if (layananChartObj) { 
-            layananChartObj.destroy(); 
-        } 
-        
-        let textColor = document.body.classList.contains('dark-mode') ? '#cbd5e1' : '#334155'; 
-        layananChartObj = new Chart(ctx, { 
-            type: 'doughnut', 
-            data: { 
-                labels: ['Inseminasi (IB)', 'Kebuntingan (PKb)', 'Kelahiran'], 
-                datasets: [{ 
-                    data: [ib, pkb, lahir], 
-                    backgroundColor: ['#0284c7', '#10b981', '#ec4899'], 
-                    borderWidth: 2, 
-                    borderColor: document.body.classList.contains('dark-mode') ? '#1e293b' : '#ffffff' 
-                }] 
-            }, 
-            options: { 
-                responsive: true, 
-                maintainAspectRatio: false, 
-                plugins: { 
-                    legend: { position: 'right', labels: { color: textColor, font: { family: 'Outfit', size: 10, weight: 'bold' } } } 
-                }, 
-                cutout: '65%' 
-            } 
-        }); 
-    }
-
-    // --- MAPS ---
-    function plotMarkers() {
-        if(!map) return;
-        map.eachLayer((layer) => { 
-            if (layer instanceof L.Marker || layer instanceof L.CircleMarker) map.removeLayer(layer); 
-        });
-        reports.forEach(r => {
-            if(r.GPS && r.GPS.includes(',')) {
-                let coords = r.GPS.split(','); 
-                if(coords.length === 2) { 
-                    let lat = parseFloat(coords[0]), lng = parseFloat(coords[1]); 
-                    if(!isNaN(lat) && !isNaN(lng)) { 
-                        let color = r.Layanan === 'IB' ? '#0284c7' : (r.Layanan === 'PKB' ? '#10b981' : '#ec4899'); 
-                        let circle = L.circleMarker([lat, lng], { radius: 6, fillColor: color, color: '#fff', weight: 1, opacity: 1, fillOpacity: 0.8 }).addTo(map); 
-                        circle.bindPopup(`<b>${r.Layanan}</b><br>${r.Peternak}<br>${r.Spesies} (${r.ID_Hewan})<br><span style="font-size:10px">${r.Tanggal}</span>`); 
-                    } 
-                }
+            } catch (err) {
+                showToast("Gagal upload ke server", true);
             }
         });
-    }
+    });
+}
 
-    // --- FORM LAPORAN ---
-    function prepareHtmxData(evt) {
-        evt.preventDefault(); 
-        document.getElementById('htmx-id-sistem').value = 'SIMPRO-' + Date.now().toString().slice(-5); 
-        document.getElementById('htmx-waktu').value = new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}); 
-        document.getElementById('htmx-petugas-name').value = currentUser.name; 
-        document.getElementById('htmx-petugas-user').value = currentUser.username;
-        
-        const form = evt.target; 
-        const btn = form.querySelector('.tombol-submit'); 
-        const ind = form.querySelector('.htmx-indicator'); 
-        btn.style.display = 'none'; 
-        ind.style.display = 'block';
-
-        const fd = new FormData(form);
-        const newRep = {};
-        for(let [key, value] of fd.entries()) {
-            newRep[key] = value;
-        }
-
-        if (IS_OFFLINE) {
-            setTimeout(() => { 
-                newRep.syncStatus = 'pending'; 
-                reports.unshift(newRep); 
-                saveOfflineDB(); 
-                showToast('Laporan Disimpan (Offline)'); 
-                
-                form.reset(); 
-                document.getElementById('input-tanggal').valueAsDate = new Date(); 
-                document.getElementById('preview-foto-laporan').classList.add('hidden'); 
-                document.getElementById('icon-foto-placeholder').classList.remove('hidden'); 
-                
-                updateDashboard(); 
-                updateSyncBadge(); 
-                switchView('data'); 
-                
-                btn.style.display = 'block'; 
-                ind.style.display = 'none'; 
-            }, 1000);
-        } else {
-            const payload = createPayload(newRep);
-            fetch(GOOGLE_SHEETS_URL, { method: 'POST', body: payload, mode: 'no-cors' })
-            .then(() => {
-                showToast('Laporan Sukses Diunggah!');
-                form.reset(); 
-                document.getElementById('input-tanggal').valueAsDate = new Date(); 
-                document.getElementById('preview-foto-laporan').classList.add('hidden'); 
-                document.getElementById('icon-foto-placeholder').classList.remove('hidden');
-                
-                fetchCloudData(); 
-                switchView('data');
-            }).catch(err => {
-                showToast('Disimpan lokal (Gagal ke Cloud)', true);
-                newRep.syncStatus = 'pending'; 
-                reports.unshift(newRep); 
-                saveOfflineDB(); 
-                updateSyncBadge(); 
-                switchView('data');
-            }).finally(() => {
-                btn.style.display = 'block'; 
-                ind.style.display = 'none';
-            });
-        }
-    }
-
-    function handleHtmxResponse(evt) { }
-
-    function switchView(id) {
+async function clearBanners() {
+    if (!confirm("Hapus semua foto banner untuk SEMUA PENGGUNA?")) return;
+    if (!IS_OFFLINE) {
         try {
-            document.querySelectorAll('.view-section').forEach(e => e.classList.add('hidden')); 
-            const target = document.getElementById('view-'+id); 
-            if(target) target.classList.remove('hidden');
-            
-            if(id === 'profile') loadProfileData();
-            if(id === 'data') { fetchCloudData(); renderDataList(); }
-            if(id === 'dashboard') { renderPengingat(); setTimeout(() => renderChart(), 100); renderBanners(); updateSyncBadge(); }
-            if(id === 'users' && currentUser && currentUser.role === 'admin') { renderUserManagement(); }
-            if(id === 'inbox' && currentUser && currentUser.role === 'admin') { renderInbox(); updateInboxBadge(); }
-            
-            document.querySelectorAll('.nav-btn').forEach(btn => { 
-                if(btn.dataset.target === 'view-'+id) { 
-                    btn.classList.remove('text-slate-400'); 
-                    btn.classList.add('text-emerald-600'); 
-                } else { 
-                    btn.classList.remove('text-emerald-600'); 
-                    btn.classList.add('text-slate-400'); 
-                } 
-            });
-            window.scrollTo(0,0);
-        } catch(error) { console.error("Gagal menu", error); }
-    }
-
-    // --- PROFIL & AVATAR ---
-    function loadProfileData() { 
-        if(!currentUser) return; 
-        document.getElementById('edit-name').value = currentUser.name || ''; 
-        document.getElementById('edit-username').value = currentUser.username || ''; 
-        document.getElementById('edit-email').value = currentUser.email || ''; 
-        document.getElementById('edit-wa').value = currentUser.whatsapp || ''; 
-        document.getElementById('edit-password').value = ''; 
-        updateAvatarDisplay(currentUser.avatar || 'Felix', 'edit-avatar-preview', 'edit-avatar-fallback'); 
-        isEditingProfile = false; 
-        toggleEditProfileUI(); 
-    }
-    
-    function toggleEditProfile() { 
-        isEditingProfile = !isEditingProfile; 
-        toggleEditProfileUI(); 
-    }
-    
-    function toggleEditProfileUI() {
-        const inputs = document.querySelectorAll('.profile-input'); 
-        const btnToggle = document.getElementById('btn-edit-toggle');
-        
-        if (isEditingProfile) { 
-            inputs.forEach(input => { input.removeAttribute('readonly'); input.classList.remove('bg-slate-50'); }); 
-            document.getElementById('avatar-selector').classList.remove('hidden'); 
-            document.getElementById('btn-camera-upload').classList.remove('hidden'); 
-            document.getElementById('edit-pass-container').classList.remove('hidden'); 
-            document.getElementById('btn-save-profile-container').classList.remove('hidden'); 
-            btnToggle.classList.add('bg-blue-600', 'text-white'); 
-            btnToggle.classList.remove('bg-blue-100', 'text-blue-600'); 
-        } else { 
-            inputs.forEach(input => { input.setAttribute('readonly', true); input.classList.add('bg-slate-50'); }); 
-            document.getElementById('avatar-selector').classList.add('hidden'); 
-            document.getElementById('btn-camera-upload').classList.add('hidden'); 
-            document.getElementById('edit-pass-container').classList.add('hidden'); 
-            document.getElementById('btn-save-profile-container').classList.add('hidden'); 
-            btnToggle.classList.remove('bg-blue-600', 'text-white'); 
-            btnToggle.classList.add('bg-blue-100', 'text-blue-600'); 
-        }
-    }
-
-    async function saveProfileChanges(e) {
-        e.preventDefault(); 
-        const btn = document.getElementById('btn-save-profile'); 
-        btn.innerText = "MENYIMPAN..."; 
-        btn.disabled = true;
-        
-        const newName = document.getElementById('edit-name').value.trim(); 
-        const newEmail = document.getElementById('edit-email').value.trim(); 
-        const newWA = document.getElementById('edit-wa').value.trim(); 
-        const newPass = document.getElementById('edit-password').value.trim(); 
-        const newAvatar = currentUser._tempAvatar || currentUser.avatar;
-        
-        if (IS_OFFLINE) { 
-            setTimeout(() => { 
-                showToast("Profil diperbarui!"); 
-                currentUser.name = newName; currentUser.email = newEmail; currentUser.whatsapp = newWA; currentUser.avatar = newAvatar; 
-                if(newPass) currentUser.password = newPass; 
-                delete currentUser._tempAvatar; 
-                sessionStorage.setItem('simpro_pro_session', JSON.stringify(currentUser)); 
-                
-                let idx = usersList.findIndex(u => u.username.toLowerCase() === currentUser.username.toLowerCase()); 
-                if(idx > -1) { 
-                    usersList[idx].name = newName; usersList[idx].email = newEmail; usersList[idx].whatsapp = newWA; usersList[idx].avatar = newAvatar; 
-                    if(newPass) usersList[idx].password = newPass; 
-                } 
-                saveOfflineDB(); 
-                document.getElementById('dash-name').innerText = currentUser.name; 
-                updateAvatarDisplay(currentUser.avatar, 'header-avatar', 'header-avatar-fallback'); 
-                isEditingProfile = false; toggleEditProfileUI(); loadProfileData(); 
-                btn.innerHTML = '<i class="fas fa-save mr-1"></i> SIMPAN PERBAIKAN'; btn.disabled = false; 
-            }, 800); 
-            return; 
-        }
-
-        const payload = createPayload({ action: 'updateProfile', username: currentUser.username, name: newName, email: newEmail, whatsapp: newWA, password: newPass, avatar: newAvatar });
-        try { 
-            fetch(GOOGLE_SHEETS_URL, { method: 'POST', body: payload, mode: 'no-cors' }); 
-            showToast("Profil Tersimpan!"); 
-            currentUser.name = newName; currentUser.email = newEmail; currentUser.whatsapp = newWA; currentUser.avatar = newAvatar; 
-            if(newPass) currentUser.password = newPass; 
-            delete currentUser._tempAvatar; 
-            sessionStorage.setItem('simpro_pro_session', JSON.stringify(currentUser)); 
-            document.getElementById('dash-name').innerText = currentUser.name; 
-            updateAvatarDisplay(currentUser.avatar, 'header-avatar', 'header-avatar-fallback'); 
-            isEditingProfile = false; toggleEditProfileUI(); loadProfileData(); 
-            fetchCloudData(); 
-        } catch(err) { 
-            showToast("Gagal terhubung", true); 
-        } finally { 
-            btn.innerHTML = '<i class="fas fa-save mr-1"></i> SIMPAN PERBAIKAN'; btn.disabled = false; 
-        }
-    }
-
-    function updateAvatarDisplay(avatarData, imgElemId, fallbackElemId) { 
-        const imgEl = document.getElementById(imgElemId); 
-        const fallbackEl = document.getElementById(fallbackElemId); 
-        if(!imgEl || !fallbackEl) return; 
-        if(!avatarData) { imgEl.classList.add('hidden'); fallbackEl.classList.remove('hidden'); return; } 
-        let srcUrl = avatarData.length > 20 ? avatarData : `https://api.dicebear.com/7.x/avataaars/svg?seed=${avatarData}`; 
-        imgEl.src = srcUrl; imgEl.classList.remove('hidden'); fallbackEl.classList.add('hidden'); 
-    }
-    
-    function generateAvatarSelectors() { 
-        const container = document.getElementById('avatar-selector'); 
-        if(!container) return; 
-        container.innerHTML = ''; 
-        avatarSeeds.forEach(seed => { 
-            container.innerHTML += `<div onclick="selectAvatar('${seed}')" id="av-${seed}" class="w-10 h-10 avatar-opt bg-sky-50 rounded-full flex items-center justify-center text-sky-700 border cursor-pointer hover:bg-sky-200 transition"><i class="fas fa-user text-sm pointer-events-none"></i></div>`; 
-        }); 
-    }
-    
-    function selectAvatar(seed) { 
-        if(!isEditingProfile) return; 
-        document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('selected')); 
-        const el = document.getElementById(`av-${seed}`); 
-        if(el) el.classList.add('selected'); 
-        updateAvatarDisplay(seed, 'edit-avatar-preview', 'edit-avatar-fallback'); 
-        if(currentUser) currentUser._tempAvatar = seed; 
-    }
-    
-    function compressImageToBase64(file, maxSize, callback) { 
-        const reader = new FileReader(); 
-        reader.onload = function(e) { 
-            const img = new Image(); 
-            img.onload = function() { 
-                const canvas = document.createElement('canvas'); 
-                const ctx = canvas.getContext('2d'); 
-                let w = img.width, h = img.height; 
-                if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } } 
-                else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } } 
-                canvas.width = w; canvas.height = h; 
-                ctx.drawImage(img, 0, 0, w, h); 
-                callback(canvas.toDataURL('image/jpeg', 0.6)); 
-            }; 
-            img.src = e.target.result; 
-        }; 
-        reader.readAsDataURL(file); 
-    }
-    
-    function handleAvatarUpload(event) { 
-        const file = event.target.files[0]; 
-        if(!file) return; 
-        compressImageToBase64(file, 200, function(dataUrl) { 
-            document.getElementById('edit-avatar-preview').src = dataUrl; 
-            document.getElementById('edit-avatar-preview').classList.remove('hidden'); 
-            document.getElementById('edit-avatar-fallback').classList.add('hidden'); 
-            if(currentUser) currentUser._tempAvatar = dataUrl; 
-            document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('selected')); 
-            showToast('Foto profil disiapkan!'); 
-        }); 
-    }
-    
-    function updateBangsaList(id, list) { 
-        const el = document.getElementById(id); 
-        el.innerHTML = ''; 
-        list.forEach(o => el.innerHTML += `<option value="${o}">${o}</option>`); 
-    }
-    
-    function updateBangsaInduk() { 
-        const l = document.getElementById('input-spesies').value === 'Sapi' ? listSapi : listBabi; 
-        updateBangsaList('input-bangsa-induk', l); 
-        updateBangsaList('input-pejantan', l); 
-    }
-    
-    function toggleFormFields() { 
-        const t = document.getElementById('form-type').value; 
-        ['ib', 'pkb', 'kelahiran'].forEach(id => document.getElementById(`fields-${id}`).classList.add('hidden')); 
-        if(t==='IB') { document.getElementById('fields-ib').classList.remove('hidden'); document.getElementById('riwayat-ib-sebelumnya').classList.add('hidden'); } 
-        else { document.getElementById('riwayat-ib-sebelumnya').classList.remove('hidden'); } 
-        if(t==='PKB') document.getElementById('fields-pkb').classList.remove('hidden'); 
-        if(t==='Kelahiran') document.getElementById('fields-kelahiran').classList.remove('hidden'); 
-    }
-    
-    function getGPSLocation() { 
-        const st = document.getElementById('gps-status'); 
-        st.innerHTML = 'Melacak...'; 
-        if (navigator.geolocation) { 
-            navigator.geolocation.getCurrentPosition( pos => { 
-                const coords = `${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)}`; 
-                document.getElementById('input-gps-tampil').value = coords; 
-                document.getElementById('input-gps-hidden').value = coords; 
-                st.innerHTML='Akurasi GPS didapatkan'; 
-            }, err => { 
-                st.innerHTML='GPS tidak aktif. Nyalakan Lokasi HP.'; 
-            }, { enableHighAccuracy: true, timeout: 10000 }); 
-        } 
-    }
-    
-    function handleLaporanFotoUpload(event, previewId, fallbackId, inputDataId) { 
-        const file = event.target.files[0]; 
-        if(!file) return; 
-        compressImageToBase64(file, 400, function(dataUrl) { 
-            document.getElementById(previewId).src = dataUrl; 
-            document.getElementById(previewId).classList.remove('hidden'); 
-            document.getElementById(fallbackId).classList.add('hidden'); 
-            document.getElementById(inputDataId).value = dataUrl; 
-            showToast('Foto dilampirkan!'); 
-        }); 
-    }
-
-    // --- FILTER & PENCARIAN (DIJAMIN UTUH) ---
-    function setLayananFilter(type) { 
-        activeLayananFilter = type; 
-        document.querySelectorAll('.layanan-tab').forEach(el => el.className = "layanan-tab flex flex-col items-center justify-center py-4 rounded-xl border-2 border-transparent bg-white text-slate-500 shadow-md transition"); 
-        document.getElementById('tab-' + type).className = "layanan-tab flex flex-col items-center justify-center py-4 rounded-xl border-2 border-emerald-600 bg-emerald-700 text-white shadow-md transition"; 
-        renderDataList(); 
-    }
-    
-    function resetFilters() { 
-        document.getElementById('filter-tanggal').value = ''; 
-        document.getElementById('filter-bulan').value = 'Semua'; 
-        document.getElementById('filter-tahun').value = 'Semua'; 
-        document.getElementById('filter-kecamatan').value = 'Semua'; 
-        document.getElementById('filter-desa').innerHTML = '<option value="Semua">Semua Desa</option>';
-        document.getElementById('filter-search').value = ''; 
-        setLayananFilter('Semua'); 
-    }
-
-    function getFilteredReports() {
-        let fd = reports; 
-        const fTgl = document.getElementById('filter-tanggal').value;
-        const fBulan = document.getElementById('filter-bulan').value;
-        const fTahun = document.getElementById('filter-tahun').value;
-        const fKecamatan = document.getElementById('filter-kecamatan').value;
-        const fDesa = document.getElementById('filter-desa').value;
-        const fSearch = document.getElementById('filter-search').value.toLowerCase();
-        
-        return fd.filter(r => {
-            if(!r.Tanggal) return false; 
-            if(activeLayananFilter !== 'Semua' && r.Layanan !== activeLayananFilter) return false;
-            
-            const rDateObj = new Date(r.Tanggal);
-            const rBulan = String(rDateObj.getMonth() + 1).padStart(2, '0');
-            const rTahun = String(rDateObj.getFullYear()); 
-            let match = true;
-            
-            if(fTgl && r.Tanggal !== fTgl) match = false;
-            if(!fTgl) { 
-                if(fBulan !== 'Semua' && rBulan !== fBulan) match = false; 
-                if(fTahun !== 'Semua' && rTahun !== fTahun) match = false; 
+            const res = await apiPost('deleteBanners', {});
+            if (res && res.result !== 'success') {
+                showToast(res.message || "Gagal menghapus banner.", true);
+                return;
             }
-            if(fKecamatan !== 'Semua' && r.Kecamatan !== fKecamatan) match = false; 
-            if(fDesa !== 'Semua' && r.Lokasi !== fDesa) match = false; 
-            
-            if(fSearch) { 
-                let textToSearch = `${r.ID_Sistem}${r.Peternak} ${r.ID_Hewan}${r.ID_Eartag}`.toLowerCase(); 
-                if(!textToSearch.includes(fSearch)) match = false; 
-            }
-            return match;
+        } catch (e) {
+            showToast("Gagal menghapus banner di server.", true);
+            return;
+        }
+    }
+    bannerImages = [];
+    saveOfflineDB();
+    renderBanners();
+    showToast("Banner dikosongkan.");
+}
+
+function renderBanners() {
+    const container = document.getElementById('banner-slider');
+    const delBtn = document.getElementById('btn-delete-banner');
+    if (!container) return;
+
+    clearInterval(bannerInterval);
+
+    if (currentUser && currentUser.role === 'admin' && bannerImages.length > 0) {
+        if (delBtn) delBtn.classList.remove('hidden');
+    } else {
+        if (delBtn) delBtn.classList.add('hidden');
+    }
+
+    if (!bannerImages || bannerImages.length === 0) {
+        container.innerHTML = '<div class="absolute inset-0 bg-gradient-to-br from-emerald-600 to-sky-600"></div>' +
+            '<i class="fas fa-cow absolute -right-6 -bottom-6 text-white opacity-20" style="font-size: 10rem;"></i>';
+        return;
+    }
+
+    let html = '';
+    bannerImages.forEach((img, idx) => {
+        const opacity = idx === 0 ? 'opacity-100' : 'opacity-0';
+        html += '<img src="' + img + '" class="banner-slide absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ' + opacity + '">';
+    });
+    container.innerHTML = html;
+
+    if (bannerImages.length > 1) {
+        currentBannerIndex = 0;
+        bannerInterval = setInterval(() => {
+            const slides = document.querySelectorAll('.banner-slide');
+            if (slides.length === 0) return;
+
+            slides[currentBannerIndex].classList.remove('opacity-100');
+            slides[currentBannerIndex].classList.add('opacity-0');
+            currentBannerIndex = (currentBannerIndex + 1) % slides.length;
+            slides[currentBannerIndex].classList.remove('opacity-0');
+            slides[currentBannerIndex].classList.add('opacity-100');
+        }, 4000);
+    }
+}
+
+
+// =========================================================================
+// BAGIAN 6: FORM LAPORAN, GPS, & QR SCANNER
+// =========================================================================
+// =========================================================================
+// FORM INPUT LAPORAN, WILAYAH, GPS, QR SCANNER, & UPLOAD FOTO - SIMPRO
+// =========================================================================
+
+function initWilayah() {
+    const inputKec = document.getElementById('input-kecamatan');
+    const filterKec = document.getElementById('filter-kecamatan');
+
+    if (inputKec) inputKec.innerHTML = '';
+    if (filterKec) filterKec.innerHTML = '<option value="Semua">Semua Kecamatan</option>';
+
+    Object.keys(dataWilayahKupang).sort().forEach(kec => {
+        if (inputKec) inputKec.innerHTML += '<option value="' + escapeHtml(kec) + '">' + escapeHtml(kec) + '</option>';
+        if (filterKec) filterKec.innerHTML += '<option value="' + escapeHtml(kec) + '">' + escapeHtml(kec) + '</option>';
+    });
+
+    updateDesaSelect('input-kecamatan', 'input-lokasi');
+    if (typeof updateDesaFilter === 'function') updateDesaFilter();
+}
+
+function updateDesaSelect(idKec, idDesa) {
+    const kecEl = document.getElementById(idKec);
+    const selDesa = document.getElementById(idDesa);
+    if (!kecEl || !selDesa) return;
+
+    const kec = kecEl.value;
+    selDesa.innerHTML = '';
+    if (dataWilayahKupang[kec]) {
+        dataWilayahKupang[kec].slice().sort().forEach(desa => {
+            selDesa.innerHTML += '<option value="' + escapeHtml(desa) + '">' + escapeHtml(desa) + '</option>';
         });
     }
-    
-    function updateDashboard() {
-        document.getElementById('stat-ib').innerText = reports.filter(r => r.Layanan === 'IB').length; 
-        document.getElementById('stat-pkb').innerText = reports.filter(r => r.Layanan === 'PKB').length; 
-        document.getElementById('stat-kelahiran').innerText = reports.filter(r => r.Layanan === 'Kelahiran').length; 
-        document.getElementById('stat-total').innerText = reports.length; 
-        renderDataList(); renderPengingat(); setTimeout(() => renderChart(), 100); renderBanners();
+}
+
+function updateBangsaList(id, list) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = '';
+    list.forEach(o => {
+        el.innerHTML += '<option value="' + escapeHtml(o) + '">' + escapeHtml(o) + '</option>';
+    });
+}
+
+function updateBangsaInduk() {
+    const spEl = document.getElementById('input-spesies');
+    if (!spEl) return;
+    const l = spEl.value === 'Sapi' ? listSapi : listBabi;
+    updateBangsaList('input-bangsa-induk', l);
+    updateBangsaList('input-pejantan', l);
+}
+
+function toggleFormFields() {
+    const t = document.getElementById('form-type').value;
+    ['ib', 'pkb', 'kelahiran'].forEach(id => document.getElementById('fields-' + id).classList.add('hidden'));
+    if (t === 'IB') {
+        document.getElementById('fields-ib').classList.remove('hidden');
+        document.getElementById('riwayat-ib-sebelumnya').classList.add('hidden');
+    } else {
+        document.getElementById('riwayat-ib-sebelumnya').classList.remove('hidden');
     }
-    
-    function renderDataList() {
-        const c = document.getElementById('data-container'); 
-        let fd = getFilteredReports(); 
-        document.getElementById('filter-count-badge').innerText = fd.length;
-        
-        if(fd.length === 0) { 
-            c.innerHTML = `<div class="glass-card p-8 text-center text-slate-500 text-xs">Belum ada data laporan yang sesuai filter.</div>`; 
-            return; 
+    if (t === 'PKB') document.getElementById('fields-pkb').classList.remove('hidden');
+    if (t === 'Kelahiran') document.getElementById('fields-kelahiran').classList.remove('hidden');
+}
+
+function getGPSLocation() {
+    const st = document.getElementById('gps-status');
+    st.innerHTML = 'Melacak...';
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+            const coords = pos.coords.latitude.toFixed(5) + ',' + pos.coords.longitude.toFixed(5);
+            document.getElementById('input-gps-tampil').value = coords;
+            document.getElementById('input-gps-hidden').value = coords;
+            st.innerHTML = 'Akurasi GPS didapatkan';
+        }, () => {
+            st.innerHTML = 'GPS tidak aktif. Nyalakan Lokasi HP.';
+        }, { enableHighAccuracy: true, timeout: 10000 });
+    } else {
+        st.innerHTML = 'Browser tidak mendukung GPS.';
+    }
+}
+
+function handleLaporanFotoUpload(event, previewId, fallbackId, inputDataId) {
+    const file = event.target.files[0];
+    if (!file) return;
+    compressImageToBase64(file, 400, function(dataUrl) {
+        document.getElementById(previewId).src = dataUrl;
+        document.getElementById(previewId).classList.remove('hidden');
+        document.getElementById(fallbackId).classList.add('hidden');
+        document.getElementById(inputDataId).value = dataUrl;
+        showToast('Foto dilampirkan!');
+    });
+}
+
+// --- QR SCANNER EARTAG (PERBAIKAN CALLBACK YANG HILANG) ---
+function openScannerModal() {
+    document.getElementById('scanner-modal').classList.remove('hidden');
+    document.getElementById('scanner-modal').classList.add('flex');
+    if (typeof Html5QrcodeScanner === 'undefined') {
+        showToast('Library QR Scanner belum termuat.', true);
+        return;
+    }
+    html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: { width: 250, height: 250 } }, false);
+    html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+}
+
+function onScanSuccess(decodedText) {
+    const targetInput = document.getElementById('input-eartag-form');
+    if (targetInput) {
+        targetInput.value = String(decodedText || '').trim().toUpperCase();
+    }
+    showToast('Eartag terbaca: ' + decodedText);
+    closeScannerModal();
+}
+
+function onScanFailure() {
+    // Frame tanpa QR diabaikan agar scanner terus mencari tanpa spam toast
+}
+
+function closeScannerModal() {
+    document.getElementById('scanner-modal').classList.add('hidden');
+    document.getElementById('scanner-modal').classList.remove('flex');
+    if (html5QrcodeScanner) {
+        try {
+            Promise.resolve(html5QrcodeScanner.clear()).catch(() => {});
+        } catch (e) {}
+        html5QrcodeScanner = null;
+    }
+}
+
+function resetLaporanForm(form) {
+    form.reset();
+    document.getElementById('input-tanggal').valueAsDate = new Date();
+    document.getElementById('input-foto-data').value = '';
+    document.getElementById('input-gps-hidden').value = '';
+    document.getElementById('input-gps-tampil').value = '';
+    document.getElementById('gps-status').innerHTML = '';
+    document.getElementById('preview-foto-laporan').classList.add('hidden');
+    document.getElementById('icon-foto-placeholder').classList.remove('hidden');
+    toggleFormFields();
+}
+
+async function submitLaporanForm(evt) {
+    evt.preventDefault();
+    if (!currentUser) {
+        showToast('Silakan login terlebih dahulu.', true);
+        return;
+    }
+
+    document.getElementById('htmx-id-sistem').value = 'AUTO';
+    document.getElementById('htmx-waktu').value = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('htmx-petugas-name').value = currentUser.name;
+    document.getElementById('htmx-petugas-user').value = currentUser.username;
+
+    const form = evt.target;
+    const btn = form.querySelector('.tombol-submit');
+    const ind = form.querySelector('.submit-indicator');
+    btn.style.display = 'none';
+    if (ind) ind.style.display = 'block';
+
+    const fd = new FormData(form);
+    const newRep = {};
+    for (const [key, value] of fd.entries()) {
+        newRep[key] = value;
+    }
+
+    if (IS_OFFLINE || !navigator.onLine) {
+        newRep.ID_Sistem = 'SIMPRO-OFF-' + Date.now();
+        newRep.syncStatus = 'pending';
+        reports.unshift(newRep);
+        saveOfflineDB();
+        viewCache.dataQueryKey = '';
+        showToast('Laporan disimpan lokal (Pending Sync)');
+        resetLaporanForm(form);
+        updateDashboard();
+        updateSyncBadge();
+        switchView('data');
+        btn.style.display = 'block';
+        if (ind) ind.style.display = 'none';
+        return;
+    }
+
+    try {
+        const res = await apiPost('submitReport', newRep);
+        if (res && res.result === 'success') {
+            newRep.ID_Sistem = res.idSistem || newRep.ID_Sistem;
+            newRep.syncStatus = 'synced';
+            reports.unshift(newRep);
+            saveOfflineDB();
+            viewCache.dataQueryKey = '';
+            if (typeof populateFilterYears === 'function') populateFilterYears();
+
+            showToast('Laporan Sukses Diunggah! (' + newRep.ID_Sistem + ')');
+            resetLaporanForm(form);
+            updateDashboard();
+            updateSyncBadge();
+            switchView('data');
+        } else {
+            throw new Error((res && res.message) ? res.message : 'Server menolak data');
         }
-        
-        let html = `<div class="table-scroll shadow-sm"><table class="w-full text-left border-collapse whitespace-nowrap text-xs excel-table"><thead class="sticky-header"><tr><th class="px-4 py-3 text-[9px]">No</th><th class="px-4 py-3 text-[9px]">Sync</th><th class="px-4 py-3 text-[9px]">Waktu/Tgl</th><th class="px-4 py-3 text-[9px]">Layanan</th><th class="px-4 py-3 text-[9px]">Data Peternak</th><th class="px-4 py-3 text-[9px]">Wilayah/Lokasi</th><th class="px-4 py-3 text-[9px]">Data Hewan & Spesies</th><th class="px-4 py-3 text-[9px]">Detail Penanganan Khusus</th><th class="px-4 py-3 text-[9px]">Petugas Pelapor</th></tr></thead><tbody>`;
-        
-        fd.forEach((r, idx) => {
-            let detailData = "-"; 
-            if (r.Layanan === 'IB') {
-                detailData = `IB Ke: ${r.IB_Ke} | B.Pejantan: ${r.Bangsa_Pejantan} (${r.ID_Pejantan})`; 
-            } else if (r.Layanan === 'PKB') {
-                detailData = `Hasil PKB: ${r.Hasil_PKB} \vert{} Usia Kebuntingan:${r.Usia_Kebuntingan}`; 
-            } else if (r.Layanan === 'Kelahiran') {
-                detailData = `Status Lahir: ${r.Status_Lahir} \vert{} Nama Pedet:${r.Nama_Pedet}`;
-            }
-            
-            let syncIcon = r.syncStatus === 'pending' ? '<i class="fas fa-clock text-amber-500"></i>' : '<i class="fas fa-check-circle text-emerald-500"></i>';
-            
-            html += `<tr onclick="openDetailModal('${r.ID_Sistem}')" class="hover:bg-slate-50 transition cursor-pointer">
-                <td class="px-4 py-3">${idx+1}</td>
-                <td class="px-4 py-3 text-center">${syncIcon}</td>
-                <td class="px-4 py-3 font-mono">${r.Tanggal} <br><span class="text-[9px] text-slate-400">${r.Waktu}</span></td>
-                <td class="px-4 py-3 font-black text-sky-600">${r.Layanan}</td>
-                <td class="px-4 py-3 font-bold">${r.Peternak} <br><span class="text-[9px] font-normal text-slate-500"><i class="fas fa-phone mr-1"></i>${r.Kontak}</span></td>
-                <td class="px-4 py-3">${r.Kecamatan} <br><span class="text-[9px] text-slate-500">${r.Lokasi}</span></td>
-                <td class="px-4 py-3 font-mono text-indigo-700">${r.ID_Hewan} <br><span class="text-[9px] font-bold text-slate-500">${r.Spesies} -${r.Bangsa_Induk}</span></td>
-                <td class="px-4 py-3 text-emerald-700 font-semibold">${detailData}</td>
-                <td class="px-4 py-3 text-slate-700">${r.Petugas}</td>
-            </tr>`;
-        }); 
-        html += `</tbody></table></div>`; 
-        c.innerHTML = html;
+    } catch (err) {
+        newRep.ID_Sistem = 'SIMPRO-OFF-' + Date.now();
+        newRep.syncStatus = 'pending';
+        reports.unshift(newRep);
+        saveOfflineDB();
+        viewCache.dataQueryKey = '';
+        showToast('Disimpan lokal (Gagal ke Cloud: ' + (err.message || 'Offline') + ')', true);
+        resetLaporanForm(form);
+        updateDashboard();
+        updateSyncBadge();
+        switchView('data');
+    } finally {
+        btn.style.display = 'block';
+        if (ind) ind.style.display = 'none';
     }
-    
-    function openDetailModal(idSistem) {
-        const r = reports.find(x => x.ID_Sistem === idSistem); 
-        if(!r) return; 
-        
-        document.getElementById('modal-title').innerText = `Detail ${r.Layanan}`; 
-        document.getElementById('modal-subtitle').innerText = `Oleh: ${r.Petugas} • ${r.Tanggal}${r.Waktu}`;
-        
-        let fotoSection = r.Foto_Dokumentasi && r.Foto_Dokumentasi.length > 50 ? `<div class="mt-4 text-center"><p class="text-[9px] text-amber-600 font-bold uppercase mb-2">Foto Dokumentasi</p><img src="${r.Foto_Dokumentasi}" class="w-full h-48 object-cover rounded-xl border shadow-sm"></div>` : ''; 
-        let detailKhusus = "";
-        
+}
+
+// Alias kompatibilitas bila ada pemanggilan nama lama
+function prepareHtmxData(evt) {
+    return submitLaporanForm(evt);
+}
+
+
+// =========================================================================
+// BAGIAN 7: SISTEM DATA, FILTER, DETAIL, & EXPORT EXCEL
+// =========================================================================
+// =========================================================================
+// SISTEM DATA: FILTER, BACKEND PAGINATION, DETAIL MODAL, & EXPORT EXCEL
+// =========================================================================
+
+function populateFilterYears() {
+    const sel = document.getElementById('filter-tahun');
+    if (!sel) return;
+    const prevVal = sel.value || 'Semua';
+    const yearsSet = new Set([String(new Date().getFullYear())]);
+    reports.forEach(r => {
+        if (r.Tanggal) {
+            const d = new Date(r.Tanggal);
+            if (!isNaN(d.getTime())) yearsSet.add(String(d.getFullYear()));
+        }
+    });
+    const sortedYears = Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
+    let html = '<option value="Semua">Semua</option>';
+    sortedYears.forEach(yr => {
+        html += '<option value="' + yr + '">' + yr + '</option>';
+    });
+    sel.innerHTML = html;
+    if (sortedYears.includes(prevVal) || prevVal === 'Semua') sel.value = prevVal;
+}
+
+function updateDesaFilter() {
+    const kec = document.getElementById('filter-kecamatan').value;
+    const selDesa = document.getElementById('filter-desa');
+    if (!selDesa) return;
+
+    selDesa.innerHTML = '<option value="Semua">Semua Desa</option>';
+    if (kec !== 'Semua' && dataWilayahKupang[kec]) {
+        dataWilayahKupang[kec].slice().sort().forEach(desa => {
+            selDesa.innerHTML += '<option value="' + escapeHtml(desa) + '">' + escapeHtml(desa) + '</option>';
+        });
+    }
+    renderDataList(false);
+}
+
+function setLayananFilter(type) {
+    activeLayananFilter = type;
+    document.querySelectorAll('.layanan-tab').forEach(el => {
+        el.className = "layanan-tab flex flex-col items-center justify-center py-4 rounded-xl border-2 border-transparent bg-white text-slate-500 shadow-md transition";
+    });
+    const activeTab = document.getElementById('tab-' + type);
+    if (activeTab) {
+        activeTab.className = "layanan-tab flex flex-col items-center justify-center py-4 rounded-xl border-2 border-emerald-600 bg-emerald-700 text-white shadow-md transition";
+    }
+    renderDataList(false);
+}
+
+function resetFilters() {
+    document.getElementById('filter-tanggal').value = '';
+    document.getElementById('filter-bulan').value = 'Semua';
+    document.getElementById('filter-tahun').value = 'Semua';
+    document.getElementById('filter-kecamatan').value = 'Semua';
+    document.getElementById('filter-desa').innerHTML = '<option value="Semua">Semua Desa</option>';
+    document.getElementById('filter-search').value = '';
+    setLayananFilter('Semua');
+}
+
+function getFilterParams() {
+    return {
+        layanan: activeLayananFilter,
+        tanggal: document.getElementById('filter-tanggal').value,
+        bulan: document.getElementById('filter-bulan').value,
+        tahun: document.getElementById('filter-tahun').value,
+        kecamatan: document.getElementById('filter-kecamatan').value,
+        desa: document.getElementById('filter-desa').value,
+        search: document.getElementById('filter-search').value.trim()
+    };
+}
+
+function getFilteredReports() {
+    const p = getFilterParams();
+    const fSearch = p.search.toLowerCase();
+
+    return reports.filter(r => {
+        if (!r.Tanggal) return false;
+        if (p.layanan !== 'Semua' && r.Layanan !== p.layanan) return false;
+
+        const rDateObj = new Date(r.Tanggal);
+        const rBulan = String(rDateObj.getMonth() + 1).padStart(2, '0');
+        const rTahun = String(rDateObj.getFullYear());
+        let match = true;
+
+        if (p.tanggal && r.Tanggal !== p.tanggal) match = false;
+        if (!p.tanggal) {
+            if (p.bulan !== 'Semua' && rBulan !== p.bulan) match = false;
+            if (p.tahun !== 'Semua' && rTahun !== p.tahun) match = false;
+        }
+        if (p.kecamatan !== 'Semua' && r.Kecamatan !== p.kecamatan) match = false;
+        if (p.desa !== 'Semua' && r.Lokasi !== p.desa) match = false;
+
+        if (fSearch) {
+            const textToSearch = (
+                String(r.ID_Sistem) + ' ' +
+                String(r.Peternak) + ' ' +
+                String(r.ID_Hewan) + ' ' +
+                String(r.ID_Eartag)
+            ).toLowerCase();
+            if (!textToSearch.includes(fSearch)) match = false;
+        }
+        return match;
+    });
+}
+
+function drawReportsTable(items, totalCount) {
+    const c = document.getElementById('data-container');
+    if (!c) return;
+    document.getElementById('filter-count-badge').innerText = totalCount;
+
+    if (!items || items.length === 0) {
+        c.innerHTML = '<div class="glass-card p-8 text-center text-slate-500 text-xs">Belum ada data laporan yang sesuai filter.</div>';
+        return;
+    }
+
+    let html = '<div class="table-scroll shadow-sm"><table class="w-full text-left border-collapse whitespace-nowrap text-xs excel-table">' +
+        '<thead class="sticky-header"><tr>' +
+        '<th class="px-4 py-3 text-[9px]">No</th>' +
+        '<th class="px-4 py-3 text-[9px]">Sync</th>' +
+        '<th class="px-4 py-3 text-[9px]">Waktu/Tgl</th>' +
+        '<th class="px-4 py-3 text-[9px]">Layanan</th>' +
+        '<th class="px-4 py-3 text-[9px]">Data Peternak</th>' +
+        '<th class="px-4 py-3 text-[9px]">Wilayah/Lokasi</th>' +
+        '<th class="px-4 py-3 text-[9px]">Data Hewan & Spesies</th>' +
+        '<th class="px-4 py-3 text-[9px]">Detail Penanganan Khusus</th>' +
+        '<th class="px-4 py-3 text-[9px]">Petugas Pelapor</th>' +
+        '</tr></thead><tbody>';
+
+    items.forEach((r, idx) => {
+        let detailData = "-";
         if (r.Layanan === 'IB') {
-            detailKhusus = `<div class="grid grid-cols-2 gap-2"><p><b>IB Ke:</b> ${r.IB_Ke}</p><p><b>Bangsa Pejantan:</b>${r.Bangsa_Pejantan}</p><p><b>ID Pejantan:</b> ${r.ID_Pejantan}</p><p><b>ID Pembuatan:</b>${r.ID_Pembuatan}</p></div>`; 
+            detailData = 'IB Ke: ' + escapeHtml(r.IB_Ke) + ' | B.Pejantan: ' + escapeHtml(r.Bangsa_Pejantan) + ' (' + escapeHtml(r.ID_Pejantan) + ')';
         } else if (r.Layanan === 'PKB') {
-            detailKhusus = `<div class="grid grid-cols-2 gap-2"><p><b>Hasil Diagnosa PKB:</b> ${r.Hasil_PKB}</p><p><b>Usia Kebuntingan:</b>${r.Usia_Kebuntingan}</p><p><b>Tanggal IB Lalu:</b> ${r.Tgl_IB_Lalu}</p><p><b>Pelapor IB Lalu:</b>${r.Pelapor_IB_Lalu}</p></div>`; 
+            detailData = 'Hasil PKB: ' + escapeHtml(r.Hasil_PKB) + ' | Usia Kebuntingan: ' + escapeHtml(r.Usia_Kebuntingan);
         } else if (r.Layanan === 'Kelahiran') {
-            detailKhusus = `<div class="grid grid-cols-2 gap-2"><p><b>Nama Pedet/Anak:</b> ${r.Nama_Pedet}</p><p><b>Status Lahir:</b>${r.Status_Lahir}</p><p><b>Tanggal IB Lalu:</b> ${r.Tgl_IB_Lalu}</p><p><b>Pelapor IB Lalu:</b>${r.Pelapor_IB_Lalu}</p></div>`;
+            detailData = 'Status Lahir: ' + escapeHtml(r.Status_Lahir) + ' | Nama Pedet: ' + escapeHtml(r.Nama_Pedet);
         }
-        
-        let html = `<div class="overflow-hidden rounded-xl border bg-white/70 shadow-sm p-4 space-y-2 text-xs">
-            <p class="border-b pb-2 mb-2"><b>ID Laporan:</b> <span class="font-mono text-sky-700">${r.ID_Sistem}</span></p>
-            <div class="grid grid-cols-2 gap-2">
-                <p><b>Peternak:</b> ${r.Peternak}</p>
-                <p><b>Kontak:</b> ${r.Kontak}</p>
-                <p><b>Kecamatan:</b> ${r.Kecamatan || '-'}</p>
-                <p><b>Desa:</b> ${r.Lokasi}</p>
-                <p><b>Spesies Hewan:</b> ${r.Spesies}</p>
-                <p><b>Bangsa Induk:</b> ${r.Bangsa_Induk}</p>
-                <p><b>ID Hewan:</b> ${r.ID_Hewan}</p>
-                <p><b>No Eartag:</b> ${r.ID_Eartag}</p>
-            </div>
-            <p class="pt-2"><b>GPS Koordinat:</b> <a href="https://maps.google.com/?q=${r.GPS}" target="_blank" class="text-blue-600 font-semibold hover:underline"><i class="fas fa-map-marker-alt mr-1"></i> Buka di Maps (${r.GPS})</a></p>
-            <div class="mt-3 pt-3 border-t border-slate-200">
-                <p class="font-black text-sky-800 mb-3 text-sm">Rincian Penanganan Khusus (${r.Layanan})</p>${detailKhusus}
-            </div>
-        </div>${fotoSection}`;
-        
-        document.getElementById('modal-content').innerHTML = html; 
-        const mod = document.getElementById('detail-modal'); 
-        mod.classList.remove('hidden'); 
-        mod.classList.add('flex');
+
+        const syncIcon = r.syncStatus === 'pending'
+            ? '<i class="fas fa-clock text-amber-500" title="Pending Sync"></i>'
+            : '<i class="fas fa-check-circle text-emerald-500" title="Tersinkron"></i>';
+
+        html += '<tr class="report-row hover:bg-slate-50 transition cursor-pointer" data-id="' + escapeHtml(r.ID_Sistem) + '">' +
+            '<td class="px-4 py-3">' + (idx + 1) + '</td>' +
+            '<td class="px-4 py-3 text-center">' + syncIcon + '</td>' +
+            '<td class="px-4 py-3 font-mono">' + escapeHtml(r.Tanggal) + ' <br><span class="text-[9px] text-slate-400">' + escapeHtml(r.Waktu) + '</span></td>' +
+            '<td class="px-4 py-3 font-black text-sky-600">' + escapeHtml(r.Layanan) + '</td>' +
+            '<td class="px-4 py-3 font-bold">' + escapeHtml(r.Peternak) + ' <br><span class="text-[9px] font-normal text-slate-500"><i class="fas fa-phone mr-1"></i>' + escapeHtml(r.Kontak) + '</span></td>' +
+            '<td class="px-4 py-3">' + escapeHtml(r.Kecamatan) + ' <br><span class="text-[9px] text-slate-500">' + escapeHtml(r.Lokasi) + '</span></td>' +
+            '<td class="px-4 py-3 font-mono text-indigo-700">' + escapeHtml(r.ID_Hewan) + ' <br><span class="text-[9px] font-bold text-slate-500">' + escapeHtml(r.Spesies) + ' - ' + escapeHtml(r.Bangsa_Induk) + '</span></td>' +
+            '<td class="px-4 py-3 text-emerald-700 font-semibold">' + detailData + '</td>' +
+            '<td class="px-4 py-3 text-slate-700">' + escapeHtml(r.Petugas) + '</td>' +
+            '</tr>';
+    });
+
+    html += '</tbody></table></div>';
+
+    if (items.length < totalCount) {
+        html += '<div class="mt-4 text-center">' +
+            '<button type="button" onclick="loadMoreReports()" class="bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50 font-black text-[11px] px-6 py-3 rounded-xl shadow-sm transition active:scale-95">' +
+            '<i class="fas fa-chevron-down mr-2"></i> MUAT LEBIH BANYAK (' + items.length + ' / ' + totalCount + ')' +
+            '</button></div>';
     }
-    
-    function closeDetailModal() { 
-        const mod = document.getElementById('detail-modal'); 
-        mod.classList.add('hidden'); 
-        mod.classList.remove('flex'); 
-    }
-    
-    function exportToExcel() {
-        let fd = getFilteredReports(); 
-        if(fd.length === 0) return showToast("Tidak ada data laporan untuk diunduh!", true);
-        
-        let aoa = [["No", "ID Sistem", "Tanggal", "Waktu", "Petugas", "Layanan", "Peternak", "Kontak", "Kecamatan", "Desa/Lokasi", "Spesies", "ID Hewan", "Eartag", "Bangsa Induk", "IB Ke", "ID Pejantan", "Kode Pembuatan", "Bangsa Pejantan", "Hasil PKB", "Usia Bunting", "Nama Pedet", "Status Lahir", "Tgl IB Lalu", "Pelapor IB Lalu"]];
-        
-        fd.forEach((r, idx) => { 
-            aoa.push([ idx+1, r.ID_Sistem, r.Tanggal, r.Waktu, r.Petugas, r.Layanan, r.Peternak, r.Kontak, r.Kecamatan, r.Lokasi, r.Spesies, r.ID_Hewan, r.ID_Eartag, r.Bangsa_Induk, r.IB_Ke||'-', r.ID_Pejantan||'-', r.ID_Pembuatan||'-', r.Bangsa_Pejantan||'-', r.Hasil_PKB||'-', r.Usia_Kebuntingan||'-', r.Nama_Pedet||'-', r.Status_Lahir||'-', r.Tgl_IB_Lalu||'-', r.Pelapor_IB_Lalu||'-' ]); 
+
+    c.innerHTML = html;
+    c.querySelectorAll('.report-row').forEach(row => {
+        row.addEventListener('click', () => {
+            openDetailModal(row.dataset.id);
         });
-        
-        const wb = XLSX.utils.book_new(); 
-        const ws = XLSX.utils.aoa_to_sheet(aoa); 
-        XLSX.utils.book_append_sheet(wb, ws, "Laporan_SIMPRO"); 
-        XLSX.writeFile(wb, `Data_Laporan_SIMPRO_${activeLayananFilter}_${new Date().toISOString().slice(0,10)}.xlsx`); 
-        showToast("Laporan Excel berhasil diunduh!");
+    });
+}
+
+async function renderDataList(forceBackend) {
+    const params = getFilterParams();
+    const queryKey = JSON.stringify(params);
+
+    // Gunakan cache memori jika query tidak berubah dan tidak dipaksa refresh
+    if (!forceBackend && viewCache.dataQueryKey === queryKey && viewCache.dataItems.length > 0) {
+        drawReportsTable(viewCache.dataItems, viewCache.dataTotal);
+        return;
     }
 
-    // --- MANAJEMEN ADMIN (USER & INBOX) ---
-    function renderUserManagement() {
-        const c = document.getElementById('users-container'); 
-        if(!c) return; 
-        c.innerHTML = '';
-        
-        if(usersList.length === 0) { 
-            c.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Belum ada akun petugas terdaftar.</p>'; 
-            return; 
-        }
-        
-        usersList.forEach(u => {
-            let adminBtns = '';
-            if (currentUser && currentUser.role === 'admin') { 
-                let btnHapus = u.username !== currentUser.username ? `<button type="button" onclick="adminDeleteUser('${u.username}')" class="bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 px-3 py-1.5 rounded-lg text-[9px] font-black transition shadow-sm active:scale-95"><i class="fas fa-trash mr-1"></i> HAPUS</button>` : ``; 
-                adminBtns = `<div class="mt-3 pt-2 border-t border-slate-100 flex justify-end gap-2"><button type="button" onclick="adminEditUser('${u.username}')" class="bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-700 px-3 py-1.5 rounded-lg text-[9px] font-black transition shadow-sm active:scale-95"><i class="fas fa-pencil-alt mr-1"></i> EDIT</button>${btnHapus}</div>`; 
-            }
-            c.innerHTML += `<div class="glass-card p-4 shadow-sm mb-3"><div class="flex justify-between items-start"><div><p class="text-sm font-black text-slate-800">${u.name}</p><p class="text-[10px] text-sky-600 font-mono mt-0.5">@${u.username}</p><p class="text-[10px] text-slate-500 mt-1"><i class="fab fa-whatsapp text-emerald-500 mr-1"></i>${u.whatsapp || '-'} <br> <i class="far fa-envelope text-blue-400 mr-1 mt-1"></i>${u.email || '-'}</p></div><span class="text-[9px] ${u.role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'} px-2.5 py-1 rounded-full font-black uppercase shadow-sm">${u.role}</span></div>${adminBtns}</div>`;
-        });
-    }
-
-    function adminEditUser(targetUsername) { 
-        let u = usersList.find(x => x.username === targetUsername); 
-        if(!u) return; 
-        document.getElementById('admin-edit-old-username').value = u.username; 
-        document.getElementById('admin-edit-name').value = u.name; 
-        document.getElementById('admin-edit-username').value = u.username; 
-        document.getElementById('admin-edit-role').value = u.role || 'petugas'; 
-        document.getElementById('admin-edit-email').value = u.email || ''; 
-        document.getElementById('admin-edit-wa').value = u.whatsapp || ''; 
-        document.getElementById('admin-edit-password').value = ''; 
-        document.getElementById('admin-edit-modal').classList.remove('hidden'); 
-        document.getElementById('admin-edit-modal').classList.add('flex'); 
-    }
-    
-    function closeAdminEditModal() { 
-        document.getElementById('admin-edit-modal').classList.add('hidden'); 
-        document.getElementById('admin-edit-modal').classList.remove('flex'); 
-    }
-
-    async function submitAdminEditUser(e) {
-        e.preventDefault(); 
-        const oldUser = document.getElementById('admin-edit-old-username').value; 
-        const newName = document.getElementById('admin-edit-name').value; 
-        const newRole = document.getElementById('admin-edit-role').value; 
-        const newEmail = document.getElementById('admin-edit-email').value; 
-        const newWa = document.getElementById('admin-edit-wa').value; 
-        const newPass = document.getElementById('admin-edit-password').value;
-        
-        if (IS_OFFLINE) { 
-            let idx = usersList.findIndex(x => x.username === oldUser); 
-            if(idx > -1) { 
-                usersList[idx].name = newName; 
-                usersList[idx].role = newRole; 
-                usersList[idx].email = newEmail; 
-                usersList[idx].whatsapp = newWa; 
-                if(newPass) usersList[idx].password = newPass; 
-                saveOfflineDB(); 
-                showToast(`Data diperbarui!`); 
-                renderUserManagement(); 
-            } 
-            closeAdminEditModal(); 
-            return; 
-        }
-        const payload = createPayload({ action: 'adminEditUser', oldUsername: oldUser, name: newName, role: newRole, email: newEmail, whatsapp: newWa, password: newPass });
-        try { 
-            await fetch(GOOGLE_SHEETS_URL, { method: 'POST', body: payload, mode: 'no-cors' }); 
-            showToast(`User diperbarui. Minta refresh.`); 
-            fetchCloudData(); 
-            closeAdminEditModal(); 
-        } catch(err) { 
-            showToast('Gagal terhubung', true); 
+    if (!IS_OFFLINE && navigator.onLine && authToken) {
+        const res = await fetchReportsPage(Object.assign({}, params, { limit: DATA_PAGE_SIZE, offset: 0 }), false);
+        if (res) {
+            viewCache.dataQueryKey = queryKey;
+            drawReportsTable(viewCache.dataItems, viewCache.dataTotal);
+            return;
         }
     }
 
-    async function adminDeleteUser(targetUsername) { 
-        if(!confirm(`PERINGATAN: Yakin ingin menghapus permanen akun petugas @${targetUsername}?`)) return; 
-        if(IS_OFFLINE) { 
-            usersList = usersList.filter(u => u.username !== targetUsername); 
-            saveOfflineDB(); 
-            showToast(`Akun dihapus.`); 
-            renderUserManagement(); 
-            return; 
-        } 
-        const payload = createPayload({ action: 'deleteUser', targetUsername: targetUsername });
-        try { 
-            await fetch(GOOGLE_SHEETS_URL, { method: 'POST', body: payload, mode: 'no-cors' }); 
-            showToast(`Akun dihapus.`); 
-            fetchCloudData(); 
-        } catch(err) { 
-            showToast('Gagal terhubung', true); 
+    // Fallback ke filter lokal (offline / cache)
+    const localFiltered = getFilteredReports();
+    viewCache.dataQueryKey = queryKey;
+    viewCache.dataItems = localFiltered.slice(0, DATA_PAGE_SIZE);
+    viewCache.dataTotal = localFiltered.length;
+    viewCache.dataOffset = viewCache.dataItems.length;
+    drawReportsTable(viewCache.dataItems, viewCache.dataTotal);
+}
+
+async function loadMoreReports() {
+    const params = getFilterParams();
+    if (!IS_OFFLINE && navigator.onLine && authToken) {
+        const res = await fetchReportsPage(
+            Object.assign({}, params, { limit: DATA_PAGE_SIZE, offset: viewCache.dataOffset }),
+            true
+        );
+        if (res) {
+            drawReportsTable(viewCache.dataItems, viewCache.dataTotal);
+            return;
         }
     }
+    const localFiltered = getFilteredReports();
+    const nextSlice = localFiltered.slice(viewCache.dataOffset, viewCache.dataOffset + DATA_PAGE_SIZE);
+    viewCache.dataItems = viewCache.dataItems.concat(nextSlice);
+    viewCache.dataOffset += nextSlice.length;
+    drawReportsTable(viewCache.dataItems, localFiltered.length);
+}
 
-    function renderInbox() {
-        const badge = document.getElementById('inbox-badge'); 
-        const c = document.getElementById('inbox-container'); 
-        if(!c) return; 
-        c.innerHTML = '';
-        
-        let pendingList = inboxList.filter(x => x.status === 'Belum Diproses'); 
-        if(pendingList.length > 0) { 
-            badge.innerText = pendingList.length; 
-            badge.classList.remove('hidden'); 
-            badge.classList.add('flex'); 
-        } else { 
-            badge.classList.add('hidden'); 
-            badge.classList.remove('flex'); 
-        }
-        
-        if(inboxList.length === 0) { 
-            c.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Tidak ada pesan masuk.</p>'; 
-            return; 
-        }
-        
-        inboxList.forEach(m => {
-            let actionBtn = m.status === 'Belum Diproses' ? `<div class="grid grid-cols-2 gap-2 mt-3"><button type="button" onclick="adminResetPasswordAndReply('${m.username}', '${m.wa}', '${m.email}')" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-2 rounded-lg text-[9px] font-black shadow-sm transition"><i class="fas fa-key mr-1"></i> RESET SANDI</button><button type="button" onclick="adminResolveMessage('${m.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-2 rounded-lg text-[9px] font-black shadow-sm transition"><i class="fas fa-check-double mr-1"></i> SELESAI</button></div>` : `<span class="bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-lg text-[9px] font-black w-full text-center block mt-2 shadow-sm"><i class="fas fa-check-circle mr-1"></i> DISELESAIKAN</span>`;
-            c.innerHTML += `<div class="glass-card p-4 shadow-sm mb-3 border-l-4 ${m.status === 'Belum Diproses' ? 'border-rose-500' : 'border-emerald-500'}"><p class="text-[10px] text-slate-400 mb-1">ID Keluhan: ${m.id} | ${m.date}</p><p class="text-sm font-black text-slate-800">@${m.username}</p><div class="my-2 bg-rose-50 p-3 rounded-xl border border-rose-100"><p class="text-xs text-slate-700 font-semibold italic">"${m.message}"</p></div><div class="grid grid-cols-2 gap-2 mt-2"><a href="https://wa.me/${m.wa.replace(/^0/, '62')}" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 text-center py-1.5 rounded text-[10px] font-bold transition"><i class="fab fa-whatsapp mr-1"></i> WA: ${m.wa}</a><a href="mailto:${m.email}" class="bg-blue-50 hover:bg-blue-100 text-blue-600 text-center py-1.5 rounded text-[10px] font-bold transition"><i class="far fa-envelope mr-1"></i> Email</a></div>${actionBtn}</div>`;
-        });
+function openDetailModal(idSistem) {
+    const r = viewCache.dataItems.find(x => x.ID_Sistem === idSistem) || reports.find(x => x.ID_Sistem === idSistem);
+    if (!r) return;
+
+    document.getElementById('modal-title').innerText = 'Detail ' + r.Layanan;
+    document.getElementById('modal-subtitle').innerText = 'Oleh: ' + r.Petugas + ' â€¢ ' + r.Tanggal + ' ' + r.Waktu;
+
+    const fotoSection = (r.Foto_Dokumentasi && r.Foto_Dokumentasi.length > 50)
+        ? '<div class="mt-4 text-center"><p class="text-[9px] text-amber-600 font-bold uppercase mb-2">Foto Dokumentasi</p><img src="' + r.Foto_Dokumentasi + '" class="w-full h-48 object-cover rounded-xl border shadow-sm"></div>'
+        : '';
+
+    let detailKhusus = '';
+    if (r.Layanan === 'IB') {
+        detailKhusus = '<div class="grid grid-cols-2 gap-2">' +
+            '<p><b>IB Ke:</b> ' + escapeHtml(r.IB_Ke) + '</p>' +
+            '<p><b>Bangsa Pejantan:</b> ' + escapeHtml(r.Bangsa_Pejantan) + '</p>' +
+            '<p><b>ID Pejantan:</b> ' + escapeHtml(r.ID_Pejantan) + '</p>' +
+            '<p><b>ID Pembuatan:</b> ' + escapeHtml(r.ID_Pembuatan) + '</p></div>';
+    } else if (r.Layanan === 'PKB') {
+        detailKhusus = '<div class="grid grid-cols-2 gap-2">' +
+            '<p><b>Hasil Diagnosa PKB:</b> ' + escapeHtml(r.Hasil_PKB) + '</p>' +
+            '<p><b>Usia Kebuntingan:</b> ' + escapeHtml(r.Usia_Kebuntingan) + '</p>' +
+            '<p><b>Tanggal IB Lalu:</b> ' + escapeHtml(r.Tgl_IB_Lalu) + '</p>' +
+            '<p><b>Pelapor IB Lalu:</b> ' + escapeHtml(r.Pelapor_IB_Lalu) + '</p></div>';
+    } else if (r.Layanan === 'Kelahiran') {
+        detailKhusus = '<div class="grid grid-cols-2 gap-2">' +
+            '<p><b>Nama Pedet/Anak:</b> ' + escapeHtml(r.Nama_Pedet) + '</p>' +
+            '<p><b>Status Lahir:</b> ' + escapeHtml(r.Status_Lahir) + '</p>' +
+            '<p><b>Tanggal IB Lalu:</b> ' + escapeHtml(r.Tgl_IB_Lalu) + '</p>' +
+            '<p><b>Pelapor IB Lalu:</b> ' + escapeHtml(r.Pelapor_IB_Lalu) + '</p></div>';
     }
 
-    async function adminResolveMessage(idMsg) { 
-        if(IS_OFFLINE) { 
-            let msg = inboxList.find(x => x.id === idMsg); 
-            if(msg) msg.status = 'Telah Diselesaikan'; 
-            saveOfflineDB(); 
-            showToast(`Pesan diselesaikan.`); 
-            renderInbox(); 
-            updateInboxBadge(); 
-            return; 
-        } 
-        const payload = createPayload({ action: 'resolveMessage', idMsg: idMsg });
-        try { 
-            await fetch(GOOGLE_SHEETS_URL, { method: 'POST', body: payload, mode: 'no-cors' }); 
-            showToast(`Diselesaikan.`); 
-            fetchCloudData(); 
-        } catch(err) { 
-            showToast('Gagal terhubung', true); 
-        }
-    }
+    const html = '<div class="overflow-hidden rounded-xl border bg-white/70 shadow-sm p-4 space-y-2 text-xs">' +
+        '<p class="border-b pb-2 mb-2"><b>ID Laporan:</b> <span class="font-mono text-sky-700">' + escapeHtml(r.ID_Sistem) + '</span></p>' +
+        '<div class="grid grid-cols-2 gap-2">' +
+        '<p><b>Peternak:</b> ' + escapeHtml(r.Peternak) + '</p>' +
+        '<p><b>Kontak:</b> ' + escapeHtml(r.Kontak) + '</p>' +
+        '<p><b>Kecamatan:</b> ' + escapeHtml(r.Kecamatan || '-') + '</p>' +
+        '<p><b>Desa:</b> ' + escapeHtml(r.Lokasi) + '</p>' +
+        '<p><b>Spesies Hewan:</b> ' + escapeHtml(r.Spesies) + '</p>' +
+        '<p><b>Bangsa Induk:</b> ' + escapeHtml(r.Bangsa_Induk) + '</p>' +
+        '<p><b>ID Hewan:</b> ' + escapeHtml(r.ID_Hewan) + '</p>' +
+        '<p><b>No Eartag:</b> ' + escapeHtml(r.ID_Eartag) + '</p>' +
+        '</div>' +
+        '<p class="pt-2"><b>GPS Koordinat:</b> <a href="https://maps.google.com/?q=' + encodeURIComponent(r.GPS || '') + '" target="_blank" class="text-blue-600 font-semibold hover:underline"><i class="fas fa-map-marker-alt mr-1"></i> Buka di Maps (' + escapeHtml(r.GPS || '-') + ')</a></p>' +
+        '<div class="mt-3 pt-3 border-t border-slate-200">' +
+        '<p class="font-black text-sky-800 mb-3 text-sm">Rincian Penanganan Khusus (' + escapeHtml(r.Layanan) + ')</p>' + detailKhusus +
+        '</div></div>' + fotoSection;
 
-    async function adminResetPasswordAndReply(targetUsername, waNumber, emailTarget) { 
-        const newPass = prompt(`Masukkan Kata Sandi Baru untuk pengguna @${targetUsername}:`); 
-        if(!newPass) return; 
-        
-        if(IS_OFFLINE) { 
-            let u = usersList.find(x => x.username === targetUsername); 
-            if(u) u.password = newPass; 
-            saveOfflineDB(); 
-            showToast(`Sandi @${targetUsername} diubah!`); 
-            return; 
-        } 
-        
-        const payload = createPayload({ action: 'adminResetPassword', targetUsername: targetUsername, newPassword: newPass });
+    document.getElementById('modal-content').innerHTML = html;
+    const mod = document.getElementById('detail-modal');
+    mod.classList.remove('hidden');
+    mod.classList.add('flex');
+}
+
+function closeDetailModal() {
+    const mod = document.getElementById('detail-modal');
+    mod.classList.add('hidden');
+    mod.classList.remove('flex');
+}
+
+async function exportToExcel() {
+    let fd = getFilteredReports();
+    if (!IS_OFFLINE && navigator.onLine && authToken) {
         try {
-            fetch(GOOGLE_SHEETS_URL, { method: 'POST', body: payload, mode: 'no-cors' }); 
-            showToast(`Sandi dikirim ke server!`); 
-            let text = `Halo, Admin SIMPRO.\nSandi akun Anda (@${targetUsername}) telah direset.\n*Sandi Baru:* ${newPass}`; 
-            if(waNumber && waNumber.length > 5) { 
-                window.open(`https://wa.me/${waNumber.replace(/^0/,'62')}?text=${encodeURIComponent(text)}`, '_blank'); 
-            } else if(emailTarget && emailTarget.includes('@')) { 
-                window.open(`mailto:${emailTarget}?subject=Sandi%20Baru&body=${encodeURIComponent(text)}`, '_blank'); 
-            } 
-        } catch(e) { 
-            showToast("Gagal terhubung", true); 
-        }
+            const params = Object.assign({}, getFilterParams(), { limit: 5000, offset: 0 });
+            const res = await apiGet('getReports', params);
+            if (res && res.result === 'success' && Array.isArray(res.items)) {
+                fd = res.items;
+            }
+        } catch (e) {}
     }
 
-    async function handleRegister(e) {
-        e.preventDefault(); 
-        const btn = document.getElementById('btn-reg'); 
-        btn.innerText = "MENYIMPAN DATA..."; 
-        btn.disabled = true;
-        
+    if (fd.length === 0) {
+        showToast("Tidak ada data laporan untuk diunduh!", true);
+        return;
+    }
+
+    const aoa = [[
+        "No", "ID Sistem", "Tanggal", "Waktu", "Petugas", "Layanan", "Peternak",
+        "Kontak", "Kecamatan", "Desa/Lokasi", "Spesies", "ID Hewan", "Eartag",
+        "Bangsa Induk", "IB Ke", "ID Pejantan", "Kode Pembuatan", "Bangsa Pejantan",
+        "Hasil PKB", "Usia Bunting", "Nama Pedet", "Status Lahir", "Tgl IB Lalu", "Pelapor IB Lalu"
+    ]];
+
+    fd.forEach((r, idx) => {
+        aoa.push([
+            idx + 1, r.ID_Sistem, r.Tanggal, r.Waktu, r.Petugas, r.Layanan, r.Peternak,
+            r.Kontak, r.Kecamatan, r.Lokasi, r.Spesies, r.ID_Hewan, r.ID_Eartag,
+            r.Bangsa_Induk, r.IB_Ke || '-', r.ID_Pejantan || '-', r.ID_Pembuatan || '-', r.Bangsa_Pejantan || '-',
+            r.Hasil_PKB || '-', r.Usia_Kebuntingan || '-', r.Nama_Pedet || '-', r.Status_Lahir || '-',
+            r.Tgl_IB_Lalu || '-', r.Pelapor_IB_Lalu || '-'
+        ]);
+    });
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    XLSX.utils.book_append_sheet(wb, ws, "Laporan_SIMPRO");
+    XLSX.writeFile(wb, 'Data_Laporan_SIMPRO_' + activeLayananFilter + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    showToast("Laporan Excel berhasil diunduh!");
+}
+
+
+// =========================================================================
+// BAGIAN 8: PROFIL PETUGAS & ID CARD VIRTUAL
+// =========================================================================
+// =========================================================================
+// PROFIL PENGGUNA, AVATAR, & ID CARD VIRTUAL - SIMPRO
+// =========================================================================
+
+function loadProfileData() {
+    if (!currentUser) return;
+    document.getElementById('edit-name').value = currentUser.name || '';
+    document.getElementById('edit-username').value = currentUser.username || '';
+    document.getElementById('edit-email').value = currentUser.email || '';
+    document.getElementById('edit-wa').value = currentUser.whatsapp || '';
+    document.getElementById('edit-password').value = '';
+    updateAvatarDisplay(currentUser.avatar || 'Felix', 'edit-avatar-preview', 'edit-avatar-fallback');
+    isEditingProfile = false;
+    toggleEditProfileUI();
+}
+
+function toggleEditProfile() {
+    isEditingProfile = !isEditingProfile;
+    toggleEditProfileUI();
+}
+
+function toggleEditProfileUI() {
+    const inputs = document.querySelectorAll('.profile-input');
+    const btnToggle = document.getElementById('btn-edit-toggle');
+
+    if (isEditingProfile) {
+        inputs.forEach(input => { input.removeAttribute('readonly'); input.classList.remove('bg-slate-50'); });
+        document.getElementById('avatar-selector').classList.remove('hidden');
+        document.getElementById('btn-camera-upload').classList.remove('hidden');
+        document.getElementById('edit-pass-container').classList.remove('hidden');
+        document.getElementById('btn-save-profile-container').classList.remove('hidden');
+        btnToggle.classList.add('bg-blue-600', 'text-white');
+        btnToggle.classList.remove('bg-blue-100', 'text-blue-600');
+    } else {
+        inputs.forEach(input => { input.setAttribute('readonly', true); input.classList.add('bg-slate-50'); });
+        document.getElementById('avatar-selector').classList.add('hidden');
+        document.getElementById('btn-camera-upload').classList.add('hidden');
+        document.getElementById('edit-pass-container').classList.add('hidden');
+        document.getElementById('btn-save-profile-container').classList.add('hidden');
+        btnToggle.classList.remove('bg-blue-600', 'text-white');
+        btnToggle.classList.add('bg-blue-100', 'text-blue-600');
+    }
+}
+
+async function saveProfileChanges(e) {
+    e.preventDefault();
+    if (!currentUser) return;
+
+    const btn = document.getElementById('btn-save-profile');
+    btn.innerText = "MENYIMPAN...";
+    btn.disabled = true;
+
+    const newName = document.getElementById('edit-name').value.trim();
+    const newEmail = document.getElementById('edit-email').value.trim();
+    const newWA = document.getElementById('edit-wa').value.trim();
+    const newPass = document.getElementById('edit-password').value.trim();
+    const newAvatar = currentUser._tempAvatar || currentUser.avatar;
+
+    try {
+        const res = await apiPost('updateProfile', {
+            username: currentUser.username,
+            name: newName,
+            email: newEmail,
+            whatsapp: newWA,
+            password: newPass,
+            avatar: newAvatar
+        });
+
+        if (res && res.result === 'success') {
+            currentUser.name = newName;
+            currentUser.email = newEmail;
+            currentUser.whatsapp = newWA;
+            currentUser.avatar = newAvatar;
+            delete currentUser._tempAvatar;
+
+            sessionStorage.setItem('simpro_pro_session', JSON.stringify(currentUser));
+            document.getElementById('dash-name').innerText = currentUser.name;
+            updateAvatarDisplay(currentUser.avatar, 'header-avatar', 'header-avatar-fallback');
+            isEditingProfile = false;
+            toggleEditProfileUI();
+            loadProfileData();
+            showToast("Profil Tersimpan!");
+        } else {
+            showToast((res && res.message) ? res.message : "Gagal memperbarui profil.", true);
+        }
+    } catch (err) {
+        showToast("Gagal terhubung ke server.", true);
+    } finally {
+        btn.innerHTML = '<i class="fas fa-save mr-1"></i> SIMPAN PERBAIKAN';
+        btn.disabled = false;
+    }
+}
+
+function updateAvatarDisplay(avatarData, imgElemId, fallbackElemId) {
+    const imgEl = document.getElementById(imgElemId);
+    const fallbackEl = document.getElementById(fallbackElemId);
+    if (!imgEl || !fallbackEl) return;
+    if (!avatarData) {
+        imgEl.classList.add('hidden');
+        fallbackEl.classList.remove('hidden');
+        return;
+    }
+    const srcUrl = avatarData.length > 20
+        ? avatarData
+        : 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + encodeURIComponent(avatarData);
+    imgEl.src = srcUrl;
+    imgEl.classList.remove('hidden');
+    fallbackEl.classList.add('hidden');
+}
+
+function generateAvatarSelectors() {
+    const container = document.getElementById('avatar-selector');
+    if (!container) return;
+    container.innerHTML = '';
+    avatarSeeds.forEach(seed => {
+        container.innerHTML += '<div onclick="selectAvatar(\'' + seed + '\')" id="av-' + seed + '" class="w-10 h-10 avatar-opt bg-sky-50 rounded-full flex items-center justify-center text-sky-700 border cursor-pointer hover:bg-sky-200 transition"><i class="fas fa-user text-sm pointer-events-none"></i></div>';
+    });
+}
+
+function selectAvatar(seed) {
+    if (!isEditingProfile) return;
+    document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('selected'));
+    const el = document.getElementById('av-' + seed);
+    if (el) el.classList.add('selected');
+    updateAvatarDisplay(seed, 'edit-avatar-preview', 'edit-avatar-fallback');
+    if (currentUser) currentUser._tempAvatar = seed;
+}
+
+function handleAvatarUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    compressImageToBase64(file, 200, function(dataUrl) {
+        document.getElementById('edit-avatar-preview').src = dataUrl;
+        document.getElementById('edit-avatar-preview').classList.remove('hidden');
+        document.getElementById('edit-avatar-fallback').classList.add('hidden');
+        if (currentUser) currentUser._tempAvatar = dataUrl;
+        document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('selected'));
+        showToast('Foto profil disiapkan!');
+    });
+}
+
+function showIdCard() {
+    if (!currentUser) return;
+    document.getElementById('idcard-name').innerText = currentUser.name;
+    document.getElementById('idcard-username').innerText = "@" + currentUser.username;
+    document.getElementById('idcard-role').innerText = currentUser.role === 'admin' ? 'ADMINISTRATOR' : 'PETUGAS LAPANGAN';
+    const srcUrl = (currentUser.avatar && currentUser.avatar.length > 20)
+        ? currentUser.avatar
+        : 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + encodeURIComponent(currentUser.avatar || 'Felix');
+    document.getElementById('idcard-avatar').src = srcUrl;
+    document.getElementById('idcard-modal').classList.remove('hidden');
+    document.getElementById('idcard-modal').classList.add('flex');
+}
+
+function closeIdCard() {
+    document.getElementById('idcard-modal').classList.add('hidden');
+    document.getElementById('idcard-modal').classList.remove('flex');
+}
+
+
+// =========================================================================
+// BAGIAN 9: MENU ADMIN (USERS, INBOX, BACKUP/RESTORE)
+// =========================================================================
+// =========================================================================
+// MENU ADMIN: KELOLA PENGGUNA, INBOX BANTUAN, & BACKUP/RESTORE - SIMPRO
+// =========================================================================
+
+function updateInboxBadge() {
+    const badge = document.getElementById('inbox-badge');
+    if (!badge) return;
+    const pending = inboxList.filter(x => x.status === 'Belum Diproses').length;
+    if (pending > 0) {
+        badge.innerText = pending;
+        badge.classList.remove('hidden');
+        badge.classList.add('flex');
+    } else {
+        badge.classList.add('hidden');
+        badge.classList.remove('flex');
+    }
+}
+
+function renderUserManagement() {
+    const c = document.getElementById('users-container');
+    if (!c) return;
+    c.innerHTML = '';
+
+    if (usersList.length === 0) {
+        c.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Belum ada akun petugas terdaftar.</p>';
+        return;
+    }
+
+    let html = '';
+    usersList.forEach(u => {
+        let adminBtns = '';
+        if (currentUser && currentUser.role === 'admin') {
+            const btnHapus = u.username !== currentUser.username
+                ? '<button type="button" data-user="' + escapeHtml(u.username) + '" class="btn-del-user bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 px-3 py-1.5 rounded-lg text-[9px] font-black transition shadow-sm active:scale-95"><i class="fas fa-trash mr-1"></i> HAPUS</button>'
+                : '';
+            adminBtns = '<div class="mt-3 pt-2 border-t border-slate-100 flex justify-end gap-2">' +
+                '<button type="button" data-user="' + escapeHtml(u.username) + '" class="btn-edit-user bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-700 px-3 py-1.5 rounded-lg text-[9px] font-black transition shadow-sm active:scale-95"><i class="fas fa-pencil-alt mr-1"></i> EDIT</button>' +
+                btnHapus + '</div>';
+        }
+        const badgeCls = u.role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700';
+        html += '<div class="glass-card p-4 shadow-sm mb-3"><div class="flex justify-between items-start">' +
+            '<div><p class="text-sm font-black text-slate-800">' + escapeHtml(u.name) + '</p>' +
+            '<p class="text-[10px] text-sky-600 font-mono mt-0.5">@' + escapeHtml(u.username) + '</p>' +
+            '<p class="text-[10px] text-slate-500 mt-1"><i class="fab fa-whatsapp text-emerald-500 mr-1"></i>' + escapeHtml(u.whatsapp || '-') +
+            ' <br> <i class="far fa-envelope text-blue-400 mr-1 mt-1"></i>' + escapeHtml(u.email || '-') + '</p></div>' +
+            '<span class="text-[9px] ' + badgeCls + ' px-2.5 py-1 rounded-full font-black uppercase shadow-sm">' + escapeHtml(u.role) + '</span>' +
+            '</div>' + adminBtns + '</div>';
+    });
+
+    c.innerHTML = html;
+    c.querySelectorAll('.btn-edit-user').forEach(btn => {
+        btn.addEventListener('click', () => adminEditUser(btn.dataset.user));
+    });
+    c.querySelectorAll('.btn-del-user').forEach(btn => {
+        btn.addEventListener('click', () => adminDeleteUser(btn.dataset.user));
+    });
+}
+
+function adminEditUser(targetUsername) {
+    const u = usersList.find(x => x.username === targetUsername);
+    if (!u) return;
+    document.getElementById('admin-edit-old-username').value = u.username;
+    document.getElementById('admin-edit-name').value = u.name || '';
+    document.getElementById('admin-edit-username').value = u.username;
+    document.getElementById('admin-edit-role').value = u.role || 'petugas';
+    document.getElementById('admin-edit-email').value = u.email || '';
+    document.getElementById('admin-edit-wa').value = u.whatsapp || '';
+    document.getElementById('admin-edit-password').value = '';
+    document.getElementById('admin-edit-modal').classList.remove('hidden');
+    document.getElementById('admin-edit-modal').classList.add('flex');
+}
+
+function closeAdminEditModal() {
+    document.getElementById('admin-edit-modal').classList.add('hidden');
+    document.getElementById('admin-edit-modal').classList.remove('flex');
+}
+
+async function submitAdminEditUser(e) {
+    e.preventDefault();
+    const oldUser = document.getElementById('admin-edit-old-username').value;
+    const newName = document.getElementById('admin-edit-name').value.trim();
+    const newRole = document.getElementById('admin-edit-role').value;
+    const newEmail = document.getElementById('admin-edit-email').value.trim();
+    const newWa = document.getElementById('admin-edit-wa').value.trim();
+    const newPass = document.getElementById('admin-edit-password').value;
+
+    try {
+        const res = await apiPost('adminEditUser', {
+            oldUsername: oldUser,
+            name: newName,
+            role: newRole,
+            email: newEmail,
+            whatsapp: newWa,
+            password: newPass
+        });
+        if (res && res.result === 'success') {
+            showToast('Data pengguna diperbarui!');
+            closeAdminEditModal();
+            await fetchCloudData(true);
+        } else {
+            showToast((res && res.message) ? res.message : 'Gagal memperbarui user.', true);
+        }
+    } catch (err) {
+        showToast('Gagal terhubung ke server.', true);
+    }
+}
+
+async function adminDeleteUser(targetUsername) {
+    if (!confirm('PERINGATAN: Yakin ingin menghapus permanen akun petugas @' + targetUsername + '?')) return;
+    try {
+        const res = await apiPost('deleteUser', { targetUsername: targetUsername });
+        if (res && res.result === 'success') {
+            showToast('Akun dihapus.');
+            await fetchCloudData(true);
+        } else {
+            showToast((res && res.message) ? res.message : 'Gagal menghapus akun.', true);
+        }
+    } catch (err) {
+        showToast('Gagal terhubung ke server.', true);
+    }
+}
+
+function renderInbox() {
+    const c = document.getElementById('inbox-container');
+    if (!c) return;
+    updateInboxBadge();
+
+    if (inboxList.length === 0) {
+        c.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Tidak ada pesan masuk.</p>';
+        return;
+    }
+
+    let html = '';
+    inboxList.forEach((m, idx) => {
+        const isPending = m.status === 'Belum Diproses';
+        const actionBtn = isPending
+            ? '<div class="grid grid-cols-2 gap-2 mt-3">' +
+              '<button type="button" data-idx="' + idx + '" class="btn-reset-inbox bg-blue-600 hover:bg-blue-700 text-white px-2 py-2 rounded-lg text-[9px] font-black shadow-sm transition"><i class="fas fa-key mr-1"></i> RESET SANDI</button>' +
+              '<button type="button" data-id="' + escapeHtml(m.id) + '" class="btn-resolve-inbox bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-2 rounded-lg text-[9px] font-black shadow-sm transition"><i class="fas fa-check-double mr-1"></i> SELESAI</button></div>'
+            : '<span class="bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-lg text-[9px] font-black w-full text-center block mt-2 shadow-sm"><i class="fas fa-check-circle mr-1"></i> DISELESAIKAN</span>';
+
+        const cleanWa = String(m.wa || '').replace(/^0/, '62');
+        const borderCls = isPending ? 'border-rose-500' : 'border-emerald-500';
+        html += '<div class="glass-card p-4 shadow-sm mb-3 border-l-4 ' + borderCls + '">' +
+            '<p class="text-[10px] text-slate-400 mb-1">ID Keluhan: ' + escapeHtml(m.id) + ' | ' + escapeHtml(m.date) + '</p>' +
+            '<p class="text-sm font-black text-slate-800">@' + escapeHtml(m.username) + '</p>' +
+            '<div class="my-2 bg-rose-50 p-3 rounded-xl border border-rose-100"><p class="text-xs text-slate-700 font-semibold italic">"' + escapeHtml(m.message) + '"</p></div>' +
+            '<div class="grid grid-cols-2 gap-2 mt-2">' +
+            '<a href="https://wa.me/' + encodeURIComponent(cleanWa) + '" target="_blank" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 text-center py-1.5 rounded text-[10px] font-bold transition"><i class="fab fa-whatsapp mr-1"></i> WA: ' + escapeHtml(m.wa) + '</a>' +
+            '<a href="mailto:' + encodeURIComponent(m.email || '') + '" class="bg-blue-50 hover:bg-blue-100 text-blue-600 text-center py-1.5 rounded text-[10px] font-bold transition"><i class="far fa-envelope mr-1"></i> Email</a></div>' +
+            actionBtn + '</div>';
+    });
+
+    c.innerHTML = html;
+    c.querySelectorAll('.btn-reset-inbox').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const m = inboxList[Number(btn.dataset.idx)];
+            if (m) adminResetPasswordAndReply(m.username, m.wa, m.email);
+        });
+    });
+    c.querySelectorAll('.btn-resolve-inbox').forEach(btn => {
+        btn.addEventListener('click', () => adminResolveMessage(btn.dataset.id));
+    });
+}
+
+async function adminResolveMessage(idMsg) {
+    try {
+        const res = await apiPost('resolveMessage', { idMsg: idMsg });
+        if (res && res.result === 'success') {
+            showToast('Pesan diselesaikan.');
+            await fetchCloudData(true);
+        } else {
+            showToast((res && res.message) ? res.message : 'Gagal menyelesaikan pesan.', true);
+        }
+    } catch (err) {
+        showToast('Gagal terhubung ke server.', true);
+    }
+}
+
+async function adminResetPasswordAndReply(targetUsername, waNumber, emailTarget) {
+    const newPass = prompt('Masukkan Kata Sandi Baru untuk pengguna @' + targetUsername + ':');
+    if (!newPass) return;
+
+    try {
+        const res = await apiPost('adminResetPassword', {
+            targetUsername: targetUsername,
+            newPassword: newPass
+        });
+        if (res && res.result === 'success') {
+            showToast('Sandi baru berhasil disimpan di server!');
+            const text = 'Halo, Petugas SIMPRO.\nSandi akun Anda (@' + targetUsername + ') telah direset.\n*Sandi Baru:* ' + newPass;
+            if (waNumber && waNumber.length > 5) {
+                window.open('https://wa.me/' + encodeURIComponent(waNumber.replace(/^0/, '62')) + '?text=' + encodeURIComponent(text), '_blank');
+            } else if (emailTarget && emailTarget.includes('@')) {
+                window.open('mailto:' + encodeURIComponent(emailTarget) + '?subject=Sandi%20Baru&body=' + encodeURIComponent(text), '_blank');
+            }
+        } else {
+            showToast((res && res.message) ? res.message : 'Gagal mereset sandi.', true);
+        }
+    } catch (e) {
+        showToast("Gagal terhubung ke server.", true);
+    }
+}
+
+function backupDatabase() {
+    const db = localStorage.getItem('simpro_db');
+    if (!db) {
+        showToast("Database lokal kosong!", true);
+        return;
+    }
+    const blob = new Blob([db], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Backup_SIMPRO_DB_' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Database diunduh!");
+}
+
+function restoreDatabase(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const content = e.target.result;
+            JSON.parse(content);
+            localStorage.setItem('simpro_db', content);
+            showToast("Database lokal dipulihkan!");
+            setTimeout(() => location.reload(), 1500);
+        } catch (err) {
+            showToast("File backup tidak valid!", true);
+        }
+    };
+    reader.readAsText(file);
+}
+
+
+// =========================================================================
+// BAGIAN 10: AUTENTIKASI & INISIALISASI APLIKASI
+// =========================================================================
+// =========================================================================
+// AUTENTIKASI, REGISTRASI, LUPA SANDI, & INISIALISASI APLIKASI - SIMPRO
+// =========================================================================
+
+function togglePassword(i, icon) {
+    const inp = document.getElementById(i);
+    const ic = document.getElementById(icon);
+    if (!inp || !ic) return;
+    if (inp.type === 'password') {
+        inp.type = 'text';
+        ic.className = 'fas fa-eye-slash text-emerald-600';
+    } else {
+        inp.type = 'password';
+        ic.className = 'fas fa-eye text-slate-400';
+    }
+}
+
+function showRegister() {
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('flex');
+    document.getElementById('register-screen').classList.remove('hidden');
+    document.getElementById('register-screen').classList.add('flex');
+}
+
+function hideRegister() {
+    document.getElementById('register-screen').classList.add('hidden');
+    document.getElementById('register-screen').classList.remove('flex');
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('login-screen').classList.add('flex');
+}
+
+function showForgotPassword() {
+    document.getElementById('forgot-modal').classList.remove('hidden');
+    document.getElementById('forgot-modal').classList.add('flex');
+    document.getElementById('forgot-identifier').value = "";
+    document.getElementById('forgot-message').value = "";
+}
+
+function closeForgotPassword() {
+    document.getElementById('forgot-modal').classList.add('hidden');
+    document.getElementById('forgot-modal').classList.remove('flex');
+}
+
+async function handleLogin(e) {
+    e.preventDefault();
+    const u = document.getElementById('login-username').value.trim();
+    const p = document.getElementById('login-password').value.trim();
+    const btn = document.getElementById('btn-login');
+    const originalText = btn.innerHTML;
+
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> MEMERIKSA DATA...';
+    btn.disabled = true;
+
+    try {
         if (IS_OFFLINE) {
-            setTimeout(() => { 
-                let exists = usersList.find(x => x.username.toLowerCase() === document.getElementById('reg-username').value.trim().toLowerCase());
-                if(exists) { 
-                    showToast('Username sudah dipakai!', true); 
-                    btn.innerText = "DAFTARKAN AKUN"; btn.disabled = false; return; 
-                }
-                usersList.push({ name: document.getElementById('reg-name').value, username: document.getElementById('reg-username').value.trim(), role: 'petugas', whatsapp: document.getElementById('reg-whatsapp').value, email: document.getElementById('reg-email').value, avatar: 'Felix', password: document.getElementById('reg-password').value });
-                saveOfflineDB(); 
-                showToast('Registrasi Berhasil! Silakan Login.'); 
-                e.target.reset(); 
-                hideRegister(); 
-                btn.innerText = "DAFTARKAN AKUN"; 
-                btn.disabled = false; 
-            }, 800); 
+            showToast('Mode simulasi lokal tidak mendukung autentikasi server.', true);
             return;
         }
-        
-        const payload = createPayload({ action: 'register', name: document.getElementById('reg-name').value, email: document.getElementById('reg-email').value, whatsapp: document.getElementById('reg-whatsapp').value, nik: document.getElementById('reg-nik').value, username: document.getElementById('reg-username').value.trim(), password: document.getElementById('reg-password').value, role: 'petugas', avatar: 'Felix' });
-        try { 
-            fetch(GOOGLE_SHEETS_URL, { method: 'POST', body: payload, mode: 'no-cors' }); 
-            showToast('Permintaan dikirim! Coba Login.'); 
-            e.target.reset(); 
-            hideRegister(); 
-            fetchCloudData(); 
-        } catch(err) { 
-            showToast('Gagal terhubung.', true); 
-        } 
-        btn.innerText = "DAFTARKAN AKUN"; 
-        btn.disabled = false;
-    }
 
-    async function submitForgotPassword() {
-        const identifier = document.getElementById('forgot-identifier').value.trim(); 
-        const message = document.getElementById('forgot-message').value.trim();
-        if(!identifier || !message) return showToast("Mohon lengkapi form!", true); 
-        
-        const btn = document.getElementById('btn-submit-forgot'); 
-        btn.innerText = "MENGIRIM..."; 
-        btn.disabled = true;
-        
-        if(IS_OFFLINE) {
-            setTimeout(() => { 
-                let foundUser = usersList.find(u => u.username.toLowerCase() === identifier.toLowerCase() || u.email.toLowerCase() === identifier.toLowerCase()); 
-                let finalUsername = foundUser ? foundUser.username : identifier; 
-                let userWa = foundUser ? (foundUser.whatsapp || "-") : "-"; 
-                let userEmail = foundUser ? (foundUser.email || identifier) : identifier;
-                inboxList.unshift({ id: "MSG-" + Date.now().toString().slice(-4), date: new Date().toISOString().split('T')[0], username: finalUsername, message: message, wa: userWa, email: userEmail, status: "Belum Diproses" });
-                saveOfflineDB(); 
-                showToast("Pesan dikirim ke Admin."); 
-                closeForgotPassword(); 
-                btn.innerText = "KIRIM PESAN KE ADMIN"; 
-                btn.disabled = false; 
-                if(currentUser && currentUser.role === 'admin') { updateInboxBadge(); renderInbox(); }
-            }, 800); 
+        const res = await apiPost('login', { username: u, password: p });
+        if (!res || res.result !== 'success' || !res.user) {
+            showToast((res && res.message) ? res.message : 'Username atau Kata Sandi salah!', true);
             return;
         }
-        
-        const payload = createPayload({ action: 'forgotPasswordRequest', identifier: identifier, message: message });
-        try { 
-            fetch(GOOGLE_SHEETS_URL, { method: 'POST', body: payload, mode: 'no-cors' }); 
-            showToast("Pesan dikirim."); 
-            closeForgotPassword(); 
-        } catch(e) { 
-            showToast("Gagal terhubung.", true); 
-        } 
-        btn.innerText = "KIRIM PESAN KE ADMIN"; 
+
+        currentUser = Object.assign({}, res.user);
+        if (!currentUser.avatar) currentUser.avatar = 'Felix';
+        authToken = res.authToken || '';
+
+        sessionStorage.setItem('simpro_pro_session', JSON.stringify(currentUser));
+        sessionStorage.setItem('simpro_auth_token', authToken);
+
+        startAppFlow();
+        showToast('Akses Diberikan!');
+        playJarvisVoice("Akses diterima. Selamat bertugas.");
+    } catch (err) {
+        showToast('Gagal terhubung ke server autentikasi.', true);
+    } finally {
+        btn.innerHTML = originalText;
         btn.disabled = false;
     }
+}
 
-    function showToast(msg, err = false) { 
-        const t = document.getElementById('toast'); 
-        document.getElementById('toast-msg').innerText = msg; 
-        document.getElementById('toast-icon').className = err ? "fas fa-skull text-pink-600 mr-3 text-xl" : "fas fa-check-circle text-emerald-500 mr-3 text-xl"; 
-        t.classList.remove('-translate-y-40', 'opacity-0'); 
-        t.classList.add('translate-y-0', 'opacity-100'); 
-        setTimeout(() => { 
-            t.classList.remove('translate-y-0', 'opacity-100'); 
-            t.classList.add('-translate-y-40', 'opacity-0'); 
-        }, 3000); 
-    }
-    
-    function handleLogout() { 
-        sessionStorage.removeItem('simpro_pro_session'); 
-        currentUser = null; 
-        location.reload(); 
-    }
+async function handleRegister(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-reg');
+    const originalText = btn.innerText;
+    btn.innerText = "MENYIMPAN DATA...";
+    btn.disabled = true;
 
-    function startAppFlow() {
-        document.getElementById('dash-name').innerText = currentUser.name; 
-        document.getElementById('dash-role').innerText = currentUser.role.toUpperCase(); 
-        updateAvatarDisplay(currentUser.avatar || 'Felix', 'header-avatar', 'header-avatar-fallback');
-        
-        if(currentUser.role === 'admin') { 
-            document.getElementById('admin-tools').classList.remove('hidden'); 
-            const inboxBtn = document.getElementById('btn-inbox-header'); 
-            inboxBtn.classList.remove('hidden'); 
-            inboxBtn.classList.add('flex'); 
-            updateInboxBadge(); 
-        } else { 
-            document.getElementById('admin-tools').classList.add('hidden'); 
-            const inboxBtn = document.getElementById('btn-inbox-header'); 
-            inboxBtn.classList.add('hidden'); 
-            inboxBtn.classList.remove('flex'); 
+    try {
+        const res = await apiPost('register', {
+            name: document.getElementById('reg-name').value.trim(),
+            email: document.getElementById('reg-email').value.trim(),
+            whatsapp: document.getElementById('reg-whatsapp').value.trim(),
+            nik: document.getElementById('reg-nik').value.trim(),
+            username: document.getElementById('reg-username').value.trim(),
+            password: document.getElementById('reg-password').value
+        });
+
+        if (res && res.result === 'success') {
+            showToast('Registrasi Berhasil! Silakan Login.');
+            e.target.reset();
+            hideRegister();
+        } else {
+            showToast((res && res.message) ? res.message : 'Gagal mendaftarkan akun.', true);
         }
-        
-        const micBtn = document.getElementById('mic-btn'); 
-        if(micBtn) micBtn.classList.remove('hidden');
-        
-        document.getElementById('login-screen').classList.add('hidden'); 
-        document.getElementById('login-screen').classList.remove('flex'); 
-        document.getElementById('register-screen').classList.add('hidden'); 
-        document.getElementById('register-screen').classList.remove('flex'); 
-        document.getElementById('main-app').classList.remove('hidden');
-        
-        fetchCloudData(); 
-        switchView('dashboard'); 
-        updateSyncBadge(); 
-        renderBanners();
+    } catch (err) {
+        showToast('Gagal terhubung ke server.', true);
+    } finally {
+        btn.innerText = originalText;
+        btn.disabled = false;
+    }
+}
+
+async function submitForgotPassword() {
+    const identifier = document.getElementById('forgot-identifier').value.trim();
+    const message = document.getElementById('forgot-message').value.trim();
+    if (!identifier || !message) {
+        showToast("Mohon lengkapi form!", true);
+        return;
     }
 
-    </script>
+    const btn = document.getElementById('btn-submit-forgot');
+    btn.innerText = "MENGIRIM...";
+    btn.disabled = true;
+
+    try {
+        const res = await apiPost('forgotPasswordRequest', {
+            identifier: identifier,
+            message: message
+        });
+        if (res && res.result === 'success') {
+            showToast("Pesan bantuan dikirim ke Admin.");
+            closeForgotPassword();
+        } else {
+            showToast((res && res.message) ? res.message : "Gagal mengirim pesan.", true);
+        }
+    } catch (e) {
+        showToast("Gagal terhubung ke server.", true);
+    } finally {
+        btn.innerText = "KIRIM PESAN KE ADMIN";
+        btn.disabled = false;
+    }
+}
+
+function handleLogout() {
+    sessionStorage.removeItem('simpro_pro_session');
+    sessionStorage.removeItem('simpro_auth_token');
+    currentUser = null;
+    authToken = '';
+    location.reload();
+}
+
+function startAppFlow() {
+    if (!currentUser) return;
+
+    document.getElementById('dash-name').innerText = currentUser.name;
+    document.getElementById('dash-role').innerText = String(currentUser.role || 'petugas').toUpperCase();
+    updateAvatarDisplay(currentUser.avatar || 'Felix', 'header-avatar', 'header-avatar-fallback');
+
+    const inboxBtn = document.getElementById('btn-inbox-header');
+    if (currentUser.role === 'admin') {
+        document.getElementById('admin-tools').classList.remove('hidden');
+        inboxBtn.classList.remove('hidden');
+        inboxBtn.classList.add('flex');
+        updateInboxBadge();
+    } else {
+        document.getElementById('admin-tools').classList.add('hidden');
+        inboxBtn.classList.add('hidden');
+        inboxBtn.classList.remove('flex');
+    }
+
+    const micBtn = document.getElementById('mic-btn');
+    if (micBtn) micBtn.classList.remove('hidden');
+
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('flex');
+    document.getElementById('register-screen').classList.add('hidden');
+    document.getElementById('register-screen').classList.remove('flex');
+    document.getElementById('main-app').classList.remove('hidden');
+
+    loadOfflineDB();
+    updateDashboard();
+    updateSyncBadge();
+    renderBanners();
+    fetchCloudData(true);
+    switchView('dashboard');
+}
+
+window.onload = () => {
+    initSettings();
+    updateOnlineBanner();
+    const tglInput = document.getElementById('input-tanggal');
+    if (tglInput) tglInput.valueAsDate = new Date();
+
+    updateBangsaList('input-pejantan', listSapi);
+    updateBangsaInduk();
+    generateAvatarSelectors();
+    initWilayah();
+
+    const session = sessionStorage.getItem('simpro_pro_session');
+    const savedToken = sessionStorage.getItem('simpro_auth_token');
+    if (session && savedToken) {
+        try {
+            currentUser = JSON.parse(session);
+            authToken = savedToken;
+            startAppFlow();
+        } catch (e) {
+            sessionStorage.removeItem('simpro_pro_session');
+            sessionStorage.removeItem('simpro_auth_token');
+        }
+    }
+};
+
+
+</script>
 </body>
 </html>
